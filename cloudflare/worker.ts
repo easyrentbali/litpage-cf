@@ -73,7 +73,7 @@ export class LitpageInstallation extends DurableObject<Env> {
         nativeScopes.getStore()!.schedule();
         return response as Response;
       } catch(error) {
-        console.error('Litpage native request failed',error);
+        console.error('Litpage native request failed',error instanceof Error?error.stack:String(error));
         return Response.json({message:'Request failed',errorId:crypto.randomUUID()},{status:500});
       }
     });
@@ -193,7 +193,7 @@ export class LitpageInstallation extends DurableObject<Env> {
         if(this.env.ENABLE_JOBS==='1') {
           const {runDueJobs}=await import('../apps/server/src/scheduler');await runDueJobs();
         }
-      } catch(error) {console.error('Native alarm failure',error);}
+      } catch(error) {console.error('Native alarm failure',error instanceof Error?error.stack:String(error));}
       finally {if(await this.ctx.storage.get('active')) await this.ctx.storage.setAlarm(Date.now()+30000);}
     });
   }
