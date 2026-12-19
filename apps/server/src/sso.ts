@@ -99,7 +99,8 @@ export function resolveIdentity(p: Profile, s: {issuer: URL; spaceId: string; ad
       saveRecord('user_root', { id: userId, space_views: [] });
       saveRecord('user_settings', { id: userId, settings: { locale: 'en-US', time_zone: 'Asia/Makassar', preferred_theme: 'system' } });
     }
-    if (!getRecord('lit_user', userId)) throw new SsoError('denied');
+    const localUser = getRecord<any>('lit_user', userId);
+    if (!localUser || localUser.deleted_time || !localUser.email) throw new SsoError('denied');
     if (ownerId && !space.permissions?.some((x: any) => x.user_id === ownerId && x.role === 'owner')) throw new SsoError('denied');
     // Only provisioned users have IdP-managed roles. Explicit linking preserves existing permissions.
     if (managed) {

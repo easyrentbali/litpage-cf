@@ -173,3 +173,7 @@ it('reconciles only an explicitly pinned newly provisioned rollout account to th
  expect(sso.resolveIdentity(p,{...config,ownerPreviousUserId:previous})).toBe('owner');
  expect(db.getRecord('lit_user',previous)).toBeTruthy();
 });
+
+it('a deleted local account cannot regain a session through its old SSO link',()=>{
+ const p=person();const uid=sso.resolveIdentity(p,config);const user=db.getRecord<any>('lit_user',uid)!;seed.saveRecord('lit_user',{...user,email:'',deleted_time:Date.now()});expect(()=>sso.resolveIdentity(p,config)).toThrow('denied');
+});
