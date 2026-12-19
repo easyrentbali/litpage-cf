@@ -35,6 +35,8 @@ export function AccountSection() {
   const [passkeys, setPasskeys] = useState<PasskeyInfo[] | null>(null);
   useEffect(() => { void loadPasskeys().then(setPasskeys).catch(() => setPasskeys([])); }, []);
   const mfaOn = !!sec?.mfa.enabled;
+  const [sso, setSso] = useState<{enabled: boolean; linked: boolean} | null>(null);
+  useEffect(() => { void fetch('/api/auth/status').then(r => r.ok ? r.json() : null).then(setSso).catch(() => setSso(null)); }, []);
 
   const commitName = () => {
     const v = name.trim();
@@ -108,6 +110,8 @@ export function AccountSection() {
       </Group>
 
       <Group title={t('lp.settings.account_security', 'Account security')}>
+        {sso?.enabled && <Row id="authentik-sso" label="Authentik SSO" description={sso.linked ? 'Connected. Use SSO on the sign-in screen.' : 'Connect your internal identity to this existing account.'} control={<Button disabled={sso.linked} onClick={() => window.location.assign('/api/auth/link')}>{sso.linked ? 'Connected' : 'Connect Authentik'}</Button>} />}
+
         <Row
           id="emails"
           label={t('lp.settings.email', 'Email')}

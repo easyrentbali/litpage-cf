@@ -151,6 +151,7 @@ function Providers({ mode }: { mode: 'login' | 'signup' }) {
           className="nc-auth-provider"
           onClick={() => {
             
+            if (icon === 'building') { window.location.assign('/api/auth/login'); return; }
             if (icon === 'personKeyFill') {
               void signInWithPasskey()
                 .then(async (done) => { if (done) await useSession.getState().load(); })
@@ -238,7 +239,10 @@ function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [devCode, setDevCode] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const code = new URLSearchParams(window.location.search).get('sso');
+    return code === 'collision' ? 'This email already has an account. Sign in with your existing method, then connect Authentik in Settings → Account.' : code === 'denied' ? 'This account is not permitted to sign in.' : code === 'failed' ? 'SSO could not complete. Please try again.' : null;
+  });
   const [busy, setBusy] = useState(false);
   const [hasPassword, setHasPassword] = useState(false);
   const [resendIn, setResendIn] = useState(0);

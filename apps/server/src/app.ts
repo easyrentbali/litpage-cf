@@ -18,6 +18,7 @@ import { blockRole, recordRole, UserVisibility } from './records.ts';
 import { redactDatabaseRecord } from './propaccess.ts';
 import { extraHandlers } from './api/extra.ts';
 import { registerAiRoutes } from './aiStream.ts';
+import { registerSsoRoutes } from './sso.ts';
 import { registerMailRoutes } from './mail.ts';
 import { registerPublicApi } from './publicApi/routes.ts';
 import { cleanFileName, cleanMime, fileHeaders, fileRow, storeFile } from './content/files.ts';
@@ -108,6 +109,8 @@ app.use('*', async (c, next) => {
 });
 
 const tooLarge = (c: Context) => c.json({ errorId: newId(), name: 'ValidationError', message: 'Request is too large' }, 413);
+
+registerSsoRoutes(app);
 
 // ---------------------------------------------------------------- JSON API
 app.post('/api/rpc/:name', bodyLimit({ maxSize: MAX_JSON_BYTES, onError: tooLarge }), async (c) => {

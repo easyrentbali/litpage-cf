@@ -1,0 +1,45 @@
+{
+  "focusedTests": 47,
+  "ssoCoverage": {
+    "lines": {
+      "total": 119,
+      "covered": 119,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 184,
+      "covered": 176,
+      "skipped": 0,
+      "pct": 95.65
+    },
+    "functions": {
+      "total": 26,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 96.15
+    },
+    "branches": {
+      "total": 199,
+      "covered": 177,
+      "skipped": 0,
+      "pct": 88.94
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": "Unknown"
+    }
+  },
+  "typechecks": [
+    "workspace",
+    "Cloudflare Worker"
+  ],
+  "builds": [
+    "Vite",
+    "native Worker all 39 RPC modules"
+  ],
+  "productionAuditVulnerabilities": 0,
+  "mockLimit": "OIDC unit tests mock library protocol calls; live Authentik acceptance remains required"
+}

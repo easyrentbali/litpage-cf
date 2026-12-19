@@ -1,0 +1,19 @@
+{
+  "planId": "2026-12-20-litpage-cf-sso",
+  "agent": "/root",
+  "repository": "https://github.com/easyrentbali/litpage-cf",
+  "folder": "/home/it03/.paseo/worktrees/1b5kynja/admiring-walrus/tmp/litpage-cf",
+  "workspace": "standalone Git clone",
+  "target": "origin/main",
+  "startingSource": "7d597415f8cddd1fff2c5f2c149196d700682194",
+  "ownedPaths": [
+    "apps/server/src/sso*",
+    "apps/web/src/features/auth",
+    "apps/web/src/features/settings/sections/accountSecurity.tsx",
+    "cloudflare",
+    "docs/plans/2026-12-20-litpage-cf-sso",
+    "docs/session-summaries/2026-12-20-litpage-cf-sso.md",
+    ".planning/2026-12-20-litpage-cf-sso"
+  ],
+  "graph": "retired; ripwire unavailable; bounded source reads"
+}

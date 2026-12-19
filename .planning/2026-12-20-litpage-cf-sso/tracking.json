@@ -1,0 +1,41 @@
+{
+  "planId": "2026-12-20-litpage-cf-sso",
+  "requirements": [
+    {
+      "id": "SSO-01",
+      "expected": "Separate Authentik OIDC application; active internal users only",
+      "status": "in_progress",
+      "evidence": []
+    },
+    {
+      "id": "SSO-02",
+      "expected": "Library-validated code/PKCE/nonce/state; one-use expiring flows",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "SSO-03",
+      "expected": "Explicit account linking; no automatic email takeover; preserve recovery",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "SSO-04",
+      "expected": "Existing workspace membership; editor/admin separation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "SSO-05",
+      "expected": "admin123 sees suitcase EasyRent page and full original data",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "SSO-06",
+      "expected": "Exact-source hosted tests, fixture cleanup and publication",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}

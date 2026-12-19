@@ -1,3 +1,9 @@
+# 0.2.0 — 2026-12-20
+
+- Add Authentik OIDC SSO with standard token validation, PKCE, expiring single-use flows, and explicit existing-account linking.
+- Preserve native login and existing data; pin the authorized admin123 identity to the original Easy Rent owner account.
+- Provision internal users in the existing workspace with separate member/admin roles.
+
 # Native deployment changelog
 
 ## 0.1.0 — 2026-12-19
