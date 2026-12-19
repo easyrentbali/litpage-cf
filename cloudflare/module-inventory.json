@@ -1,0 +1,161 @@
+{
+  "modules": [
+    {
+      "name": "account.ts",
+      "sha256": "3183ef7518cc588bebe842b880db60b9cf58b58799f59b6b4f779b1d0d6fe6c4"
+    },
+    {
+      "name": "admin.ts",
+      "sha256": "bc6b6e93492de60edd5b6df34a8afb79b5c594d74771f0f9c7cf6c8e6fadf5ce"
+    },
+    {
+      "name": "agents.ts",
+      "sha256": "a3a3dd0b905e2f3640193b4d1ca82e01c73559d674922d996dab396d8a892595"
+    },
+    {
+      "name": "ai.ts",
+      "sha256": "8ef0530437981c6ec3b47acd6f15be85ba2f5173f7511a5c09ccd3e71afb7148"
+    },
+    {
+      "name": "aiImage.ts",
+      "sha256": "79e448ecd7ef6d436c87d3f7b6693f776ff05fb1c78047ffb93f3ef162144ff3"
+    },
+    {
+      "name": "automations.ts",
+      "sha256": "f14f230762afc3878ebb2877104139e84515d6b486c3e4b33e6e22bdd216ed74"
+    },
+    {
+      "name": "blocks.ts",
+      "sha256": "70d9266700d6d5a9e668c524fd73f255429105886a7c267467ece61bfd65d740"
+    },
+    {
+      "name": "comments.ts",
+      "sha256": "c84dacaf842fb3a539cff78c47e84fc8e71826e1dfebc9e350b4416265617f37"
+    },
+    {
+      "name": "database.ts",
+      "sha256": "03ee05b8f48d49f4b9785a75f56f6ca2f794c1b48f60ebe2a650f50643ba7d6c"
+    },
+    {
+      "name": "databaseViews.ts",
+      "sha256": "3639393854edcdddefede685e2c3c628c0759adae022a997ed0ca129a54c4250"
+    },
+    {
+      "name": "dbstruct.ts",
+      "sha256": "af03061eefe57055403bffada47a051b3d96ec3adef1331519b9e90553549b27"
+    },
+    {
+      "name": "demo.ts",
+      "sha256": "9c1c19a51c6b57811da462ee8e1baf1955e95070e65de2057f11ffda2ad887d9"
+    },
+    {
+      "name": "developer.ts",
+      "sha256": "6d2a2065158606d3e2d645f946ce138e8081d6d1ac3c8518e9780cd80a4426d2"
+    },
+    {
+      "name": "export.ts",
+      "sha256": "e8e8c0cd615229e7932f897473f26ccf8a9c3d1cc094ff509788e32de60bdb23"
+    },
+    {
+      "name": "forms.ts",
+      "sha256": "4ccfad1b4eab6b15df2fcbe19fb127877a2510dd95a31f9f622c07e268a12779"
+    },
+    {
+      "name": "formulaAi.ts",
+      "sha256": "595d2e5b1d2860233fd3deba8265440cdca183424f63bca9ae76caaab5399b92"
+    },
+    {
+      "name": "import.ts",
+      "sha256": "bccb7d4949aa3ce142d2de2724b9802d3c09f2f12bbe623fe218616c9bc77382"
+    },
+    {
+      "name": "inbox.ts",
+      "sha256": "5a8a6a03b1e4b479f142eaa44b6e2f68c2ec07495356e013b8d5956414b5919d"
+    },
+    {
+      "name": "library.ts",
+      "sha256": "d38d85261a934ef2d9381afb4de4c056f7873e5abf933a55b02a074c4e72f42b"
+    },
+    {
+      "name": "meetings.ts",
+      "sha256": "ccbe36b16889ac100dd087872d4d04aec86dd9840bebc3f17102a15dc9a81802"
+    },
+    {
+      "name": "membership.ts",
+      "sha256": "396cfaac4b273302148a679e3587630f43c0f9a5fa6784e43d087dfd8014904e"
+    },
+    {
+      "name": "mentions.ts",
+      "sha256": "d022dfb23dc011d7bdbca4f619fd58e17150e56ecfcde85df61245aecec1228d"
+    },
+    {
+      "name": "move.ts",
+      "sha256": "14f76ab272ad859a36ab5bbe79c0e4570d94308503bef679e111aaf1681a7617"
+    },
+    {
+      "name": "multiAccount.ts",
+      "sha256": "790c5867841e67a1dd1d3424a9f1cd1d999aaf4fac46078fdb3225f3f94d5dc2"
+    },
+    {
+      "name": "notifications.ts",
+      "sha256": "1002ec9ea29f027b753d7e913b9d3fcbd5d570ce7e95fd7795da13fb94e1295c"
+    },
+    {
+      "name": "pages.ts",
+      "sha256": "e020108412aa3e452d66610e734cc285c1a4900751927fe7071d1ae40dd63afe"
+    },
+    {
+      "name": "people.ts",
+      "sha256": "aca381b36d8d4ec1a2a6e18cd90714ca9887afd9324b4ee6f02af8aaeebc2922"
+    },
+    {
+      "name": "relations.ts",
+      "sha256": "3144b7da75b108af008af9ac013c9a7337333245d8c9a5abb9bb1abfa08ba3d0"
+    },
+    {
+      "name": "reminders.ts",
+      "sha256": "41d8242d9288fd8c6d0e29c54cc1d9d72eba672e0cd464c97b293bd066ba398b"
+    },
+    {
+      "name": "requests.ts",
+      "sha256": "f2358f5139eb388119873b1e78685c3b5f752c4a4fe97d6383984678e4abaa1f"
+    },
+    {
+      "name": "searchFilters.ts",
+      "sha256": "75929e95d32234531e9d981c9e70b51a976149657d4a83c00129891c77d3dfcc"
+    },
+    {
+      "name": "sharing.ts",
+      "sha256": "57fab7b2ac7487e14b77b2e36a4a4cf248b910a704e8a6b1c123a2777fe7a074"
+    },
+    {
+      "name": "sidebar.ts",
+      "sha256": "9aa2160715f0f2aed6939ffaa33b84274696c952c86b9a2790448303e81461b2"
+    },
+    {
+      "name": "sites.ts",
+      "sha256": "cdf31abe5ef163d6714db24eee3dd3b2746c3e82fda9b22ab408ec66b6abc718"
+    },
+    {
+      "name": "teamspaces.ts",
+      "sha256": "aea4299d5107bdcef634e673b9fa110941d20106980d130f35e1c0b8797d10e0"
+    },
+    {
+      "name": "templates.ts",
+      "sha256": "7bd73d1ff5a4aec474e2bc926aaac82ed2ae77bbe684f026e0e1cc5866ac2f3c"
+    },
+    {
+      "name": "trash.ts",
+      "sha256": "a552dff9ea1a0e4f25ab9e8b51f704957c042bae53df54b38624e20aab96d33b"
+    },
+    {
+      "name": "wiki.ts",
+      "sha256": "7a2b25bb979ee22c43ecbd3e2ae20244c41e2c9cbc2c9e3102250f8e2720a201"
+    },
+    {
+      "name": "workspace.ts",
+      "sha256": "2d27802280a1fe2466a597c976096ee69891048e7ecc27a3a9177668c17bd0fd"
+    }
+  ],
+  "rule": "Same sorted module discovery as upstream api/extra.ts, resolved at build time; no runtime filesystem dependency."
+}

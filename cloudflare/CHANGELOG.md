@@ -16,3 +16,7 @@
 ## 0.1.2 — 2026-12-19
 
 - Use application-owned `_litpage_cf_` SQL names; Cloudflare reserves `_cf_` for its internal storage. No source data replay or schema replacement.
+
+## 0.1.3 — 2026-12-19
+
+- Resolve all 40 upstream RPC modules at build time, preserving sorted load order and recording hashes. Workers no longer depends on discovering source files in a runtime filesystem.
