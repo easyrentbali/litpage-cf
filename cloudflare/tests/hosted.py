@@ -49,6 +49,18 @@ try:
   if slot.get('uploadReserved'):raise RuntimeError('Upload response previously uncertain; inspect exact file operation before further admission')
   slot['uploadReserved']=True;private_json(fpath,f)
   upload=evaluate('(async()=>{const data=new Uint8Array(2*1024*1024).fill(7);const r=await fetch("/api/upload?name=cf-native-acceptance.bin&spaceId='+f['spaceId']+'",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:data});const d=await r.json();if(!r.ok)throw Error(JSON.stringify(d));return d})()');slot['upload']=upload;private_json(fpath,f)
+ # Check exact operation readback after the intentional object restart; never replay it.
+ sys.path.insert(0,str(ROOT/'cloudflare'));from migrate import Migration
+ maintenance=Migration(a.state,a.base,Path('/unused'))
+ before=maintenance.request('/__control/status')[2]
+ try:maintenance.request('/__control/restart','POST',{'operation':a.source+'-recovery'})
+ except RuntimeError as e:
+  if 'HTTP 500 'not in str(e) and 'HTTP 503 'not in str(e):raise
+ after=maintenance.request('/__control/status')[2]
+ assert after['activation']!=before['activation'],'Restart operation must be reconciled before any retry'
+ report['restart']={'activationChanged':True,'pendingFilesBefore':before['files']['pending']}
+ browser('reload');browser('wait','--text','Native saved');assert evaluate('fetch("/__native/status",{cache:"no-store"}).then(r=>r.status)')==200
+ passed('object restart preserves session and acknowledged page edits')
  filecheck=evaluate('(async()=>{const r=await fetch('+json.dumps(slot['upload']['url'])+',{cache:"no-store"});const b=await r.arrayBuffer();const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b))).map(x=>x.toString(16).padStart(2,"0")).join("");return {status:r.status,size:b.byteLength,hash:h}})()');assert filecheck=={'status':200,'size':2*1024*1024,'hash':hashlib.sha256(bytes([7])*(2*1024*1024)).hexdigest()},filecheck;passed('2 MiB upload and independent normal-route hash readback')
  exports=f.setdefault('exportsBySource',{})
  if not exports.get(a.source):
