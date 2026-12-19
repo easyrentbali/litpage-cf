@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
 import { DatabaseSync } from '../../../cloudflare/sqlite.ts';
-import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, type NativeScope } from '../../../cloudflare/runtime.ts';
+import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, type NativeScope } from '../../../cloudflare/runtime.ts';
 function fixture() {
  const db=new NodeDb(':memory:');
  const sql={exec(query:string,...args:any[]) {
@@ -39,4 +39,20 @@ describe('native durable persistence',()=>{
  it('rejects synchronous unhydrated R2 reads instead of silently losing export attachments',()=>{
   const f=fixture();f.run(()=>expect(()=>readNativeFile('remote')).toThrow('hydrate'));
  });
+});
+
+it('durably queues deletion and removes published bytes on the next successful alarm',async()=>{
+ const f=fixture();f.run(()=>stageNativeFile('deleted',Buffer.from('private bytes')));await f.run(()=>publishNativeFiles());
+ f.run(()=>deleteNativeFile('deleted'));expect(f.objects.has('files/deleted')).toBe(true);
+ await f.run(()=>publishNativeFiles());expect(f.objects.has('files/deleted')).toBe(false);
+});
+it('detects corrupt or missing remote file content before a parser sees it',async()=>{
+ const f=fixture();f.objects.set('files/corrupt',Buffer.from('wrong'));
+ await expect(f.run(()=>cacheNativeFile('corrupt',99))).rejects.toThrow('size mismatch');
+ await expect(f.run(()=>cacheNativeFile('missing',2))).rejects.toThrow('content missing');
+ f.run(()=>{f.scope.missingFiles=new Set();expect(readNativeFile('missing')).toBeNull();expect(f.scope.missingFiles.has('missing')).toBe(true);});
+});
+it('supports all/iteration/blob bindings and refuses SQL without an owning object',()=>{
+ const f=fixture(),driver=new DatabaseSync('/unused');expect(()=>driver.prepare('SELECT 1').get()).toThrow('context missing');
+ f.run(()=>{driver.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;');driver.exec('CREATE TABLE blobs(b BLOB)');driver.prepare('INSERT INTO blobs VALUES(?)').run(Buffer.from('x'));expect(driver.prepare('SELECT * FROM blobs').all()).toHaveLength(1);expect([...driver.prepare('SELECT * FROM blobs').iterate()]).toHaveLength(1);driver.close();});
 });

@@ -86,7 +86,7 @@ export class LitpageInstallation extends DurableObject<Env> {
       const saved=socket.deserializeAttachment() as any;
       if(!saved||userForToken(saved.token)!==saved.userId) {socket.close(1008,'Session expired');continue;}
       const handlers:Record<string,Function>={};
-      const shim={get readyState(){return socket.readyState;},send:(data:string)=>socket.send(data),close:()=>socket.close(1000,'Session ended'),on:(name:string,fn:Function)=>{handlers[name]=fn;}};
+      const shim={get readyState(){return socket.readyState;},send:(data:string)=>{if(userForToken(saved.token)===saved.userId)socket.send(data);else socket.close(1008,'Session expired');},close:()=>socket.close(1000,'Session ended'),on:(name:string,fn:Function)=>{handlers[name]=fn;}};
       realtime.onConnection(shim as any,saved.userId,{url:saved.url} as any);this.sockets.set(socket,handlers);
       const state=this.ctx.storage.sql.exec('SELECT subscription,presence FROM _cf_ws_sessions WHERE id=?',saved.id).toArray()[0];
       if(state?.subscription) handlers.message?.(state.subscription);

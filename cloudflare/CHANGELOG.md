@@ -6,3 +6,9 @@
 - Adapt SQLite prepared statements/transactions, private R2 storage with durable file staging, hibernating WebSockets and alarm scheduling.
 - Add checkpointed import and exact database/file reconciliation controls; source service preserved.
 - Native file processing is bounded; oversized existing files remain stream-downloadable.
+
+## 0.1.1 — 2026-12-19
+
+- Patch inherited Hono, Node adapter, ws and sanitizer advisories; production audit clean.
+- Add resumable snapshot/import scripts, independent table and streamed attachment reconciliation, native scheduler lease tests and 95.58% line coverage for storage adapters.
+- Revalidate sessions on live-update sends as well as incoming events.
