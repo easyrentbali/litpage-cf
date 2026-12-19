@@ -30,3 +30,7 @@
 
 - Protect staged downloads from concurrent publication cleanup using durable reader leases. Add a concurrency regression.
 - Register the requested dedicated domain and enable native persisted job alarms. Add reusable authenticated hosted/TesterArmy cases and guarded synthetic fixture cleanup.
+
+## 0.1.6 — 2026-12-19
+
+- Reconcile uncertain R2 publications by exact checksum/byte readback before further admission; fail closed on occupied mismatched keys. Preserve older pending files across the metadata upgrade.

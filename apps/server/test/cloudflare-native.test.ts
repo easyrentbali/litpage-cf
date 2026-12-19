@@ -10,10 +10,10 @@ function fixture() {
    return {toArray:()=>rows,one:()=>{if(rows.length!==1)throw Error('Expected one');return rows[0];},rowsWritten:Number((db.prepare('SELECT changes() AS n').get() as any).n),[Symbol.iterator]:()=>rows[Symbol.iterator]()};
  }};
  let depth=0;const storage={sql,transactionSync<T>(fn:()=>T):T {const name='s'+depth++;db.exec('SAVEPOINT '+name);try{const x=fn();db.exec('RELEASE '+name);depth--;return x;}catch(e){db.exec('ROLLBACK TO '+name);db.exec('RELEASE '+name);depth--;throw e;}}};
- const objects=new Map<string,Buffer>();let fail=false;
- const bucket={async put(key:string,body:ReadableStream){if(fail)throw Error('R2 offline');objects.set(key,Buffer.from(await new Response(body).arrayBuffer()));},async head(key:string){return objects.has(key)?{size:objects.get(key)!.length}:null;},async get(key:string){return objects.has(key)?{body:new Response(Uint8Array.from(objects.get(key)!)).body}:null;},async delete(key:string){objects.delete(key);}};
+ const objects=new Map<string,Buffer>(),metadata=new Map<string,any>();let fail=false,lost=false,puts=0;
+ const bucket={async put(key:string,body:ReadableStream,options:any){puts++;if(fail)throw Error('R2 offline');objects.set(key,Buffer.from(await new Response(body).arrayBuffer()));metadata.set(key,options.customMetadata);if(lost){lost=false;throw Error('R2 response lost');}},async head(key:string){return objects.has(key)?{size:objects.get(key)!.length,customMetadata:metadata.get(key)}:null;},async get(key:string){return objects.has(key)?{body:new Response(Uint8Array.from(objects.get(key)!)).body}:null;},async delete(key:string){objects.delete(key);}};
  const scope:NativeScope={storage,bucket,fileCache:new Map(),after:[],schedule:()=>{}};nativeScopes.run(scope,()=>{installFileStaging(sql);sql.exec('CREATE TABLE _litpage_cf_file_deletes(id TEXT PRIMARY KEY)');});
- return {db,scope,objects,offline:(v:boolean)=>{fail=v;},run:<T>(fn:()=>T)=>nativeScopes.run(scope,fn)};
+ return {db,scope,objects,offline:(v:boolean)=>{fail=v;},loseResponse:()=>{lost=true;},puts:()=>puts,run:<T>(fn:()=>T)=>nativeScopes.run(scope,fn)};
 }
 describe('native durable persistence',()=>{
  it('prepared statements resolve the current object and preserve direct changes/row ids',()=>{
@@ -75,4 +75,25 @@ it('does not truncate an active staged download when publication finishes concur
  const first=await reader.read();chunks.push(first.value);await f.run(()=>publishNativeFiles());
  while(true){const next=await reader.read();if(next.done)break;chunks.push(next.value);}
  expect(Buffer.concat(chunks).equals(bytes)).toBe(true);f.run(()=>expect(f.scope.storage.sql.exec('SELECT * FROM _litpage_cf_file_chunks').toArray()).toHaveLength(0));
+});
+
+it('reconciles a lost R2 response by exact object readback without replaying the upload',async()=>{
+ const f=fixture();f.run(()=>stageNativeFile('lost',Buffer.from('acknowledged bytes')));f.loseResponse();
+ await expect(f.run(()=>publishNativeFiles())).rejects.toThrow('response lost');expect(f.puts()).toBe(1);
+ await f.run(()=>publishNativeFiles());expect(f.puts()).toBe(1);f.run(()=>expect(f.scope.storage.sql.exec('SELECT * FROM _litpage_cf_file_pending').toArray()).toHaveLength(0));
+});
+it('validates legacy R2 objects by streamed bytes and refuses an occupied mismatched identity',async()=>{
+ const legacy=fixture();legacy.run(()=>stageNativeFile('legacy',Buffer.from('safe')));legacy.objects.set('files/legacy',Buffer.from('safe'));
+ await legacy.run(()=>publishNativeFiles());expect(legacy.puts()).toBe(0);
+ const wrong=fixture();wrong.run(()=>stageNativeFile('occupied',Buffer.from('safe')));wrong.objects.set('files/occupied',Buffer.from('evil'));
+ await expect(wrong.run(()=>publishNativeFiles())).rejects.toThrow('hash mismatch');expect(wrong.puts()).toBe(0);
+ const size=fixture();size.run(()=>stageNativeFile('size',Buffer.from('safe')));size.objects.set('files/size',Buffer.from('different size'));
+ await expect(size.run(()=>publishNativeFiles())).rejects.toThrow('different size');expect(size.puts()).toBe(0);
+});
+it('upgrades pending metadata without discarding an older acknowledged file',async()=>{
+ const f=fixture();f.run(()=>{stageNativeFile('upgrade',Buffer.from('preserved'));f.scope.storage.sql.exec('ALTER TABLE _litpage_cf_file_pending DROP COLUMN sha256');installFileStaging(f.scope.storage.sql);});
+ await f.run(()=>publishNativeFiles());expect(f.objects.get('files/upgrade')!.toString()).toBe('preserved');
+});
+it('publishes and reads an empty file without inventing a chunk',async()=>{
+ const f=fixture();f.run(()=>stageNativeFile('empty',Buffer.alloc(0)));await f.run(()=>publishNativeFiles());expect(f.objects.get('files/empty')!.length).toBe(0);await f.run(()=>cacheNativeFile('empty',0));
 });

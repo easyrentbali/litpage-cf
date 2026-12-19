@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 export interface NativeScope {
   storage: any;
@@ -12,14 +13,15 @@ export function nativeScope() { return nativeScopes.getStore(); }
 export function requiredScope() { const s = nativeScope(); if (!s) throw Error('Native storage context missing'); return s; }
 const CHUNK = 256 * 1024;
 export function installFileStaging(sql: any) {
-  sql.exec('CREATE TABLE IF NOT EXISTS _litpage_cf_file_chunks(id TEXT NOT NULL,n INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(id,n)); CREATE TABLE IF NOT EXISTS _litpage_cf_file_pending(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS _litpage_cf_file_readers(id TEXT NOT NULL,reader TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS _litpage_cf_file_readers_id ON _litpage_cf_file_readers(id,expires);');
+  sql.exec('CREATE TABLE IF NOT EXISTS _litpage_cf_file_chunks(id TEXT NOT NULL,n INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(id,n)); CREATE TABLE IF NOT EXISTS _litpage_cf_file_pending(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL,sha256 TEXT); CREATE TABLE IF NOT EXISTS _litpage_cf_file_readers(id TEXT NOT NULL,reader TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS _litpage_cf_file_readers_id ON _litpage_cf_file_readers(id,expires);');
+  if(!sql.exec('PRAGMA table_info(_litpage_cf_file_pending)').toArray().some((c:any)=>c.name==='sha256')) sql.exec('ALTER TABLE _litpage_cf_file_pending ADD COLUMN sha256 TEXT');
 }
 export function stageNativeFile(id: string, data: Buffer) {
   const s = requiredScope();
   if (data.length > 50 * 1024 * 1024) throw Error('File exceeds the native 50 MiB upload limit');
   s.storage.transactionSync(() => {
     for (let n = 0; n * CHUNK < data.length; n++) s.storage.sql.exec('INSERT INTO _litpage_cf_file_chunks VALUES(?,?,?)', id, n, Uint8Array.from(data.subarray(n * CHUNK, (n + 1) * CHUNK)).buffer);
-    s.storage.sql.exec('INSERT INTO _litpage_cf_file_pending VALUES(?,?)', id, data.length);
+    s.storage.sql.exec('INSERT INTO _litpage_cf_file_pending(id,bytes,sha256) VALUES(?,?,?)', id, data.length, createHash('sha256').update(data).digest('hex'));
   });
   s.schedule();
 }
@@ -82,12 +84,25 @@ export function collectNativeChunks(sql:any) {
 export async function publishNativeFiles() {
   const s = requiredScope();
   collectNativeChunks(s.storage.sql);
-  const files = s.storage.sql.exec('SELECT id,bytes FROM _litpage_cf_file_pending LIMIT 4').toArray();
+  const files = s.storage.sql.exec('SELECT id,bytes,sha256 FROM _litpage_cf_file_pending LIMIT 4').toArray();
   for (const f of files) {
-    const body = await nativeFileBody(f.id);
-    await s.bucket.put('files/' + f.id, body, { customMetadata: { size: String(f.bytes) } });
-    const head = await s.bucket.head('files/' + f.id);
-    if (!head || head.size !== f.bytes) throw Error('R2 file publication readback mismatch');
+    let expected=f.sha256;
+    if(!expected){const h=createHash('sha256');for(const row of s.storage.sql.exec('SELECT data FROM _litpage_cf_file_chunks WHERE id=? ORDER BY n',f.id))h.update(Buffer.from(row.data));expected=h.digest('hex');}
+    let head=await s.bucket.head('files/'+f.id);
+    if(head) {
+      if(head.size!==f.bytes)throw Error('Occupied R2 file has a different size');
+      if(head.customMetadata?.sha256!==expected) {
+        const existing=await s.bucket.get('files/'+f.id);if(!existing)throw Error('Uncertain R2 readback');
+        const h=createHash('sha256'),reader=existing.body.getReader();
+        while(true){const next=await reader.read();if(next.done)break;h.update(next.value);}
+        if(h.digest('hex')!==expected)throw Error('Occupied R2 file hash mismatch');
+      }
+    } else {
+      const body=await nativeFileBody(f.id);
+      await s.bucket.put('files/'+f.id,body,{sha256:expected,customMetadata:{size:String(f.bytes),sha256:expected}});
+      head=await s.bucket.head('files/'+f.id);
+      if(!head||head.size!==f.bytes||head.customMetadata?.sha256!==expected)throw Error('R2 file publication readback mismatch');
+    }
     s.storage.transactionSync(() => {
       s.storage.sql.exec('DELETE FROM _litpage_cf_file_pending WHERE id=?', f.id);
       collectNativeChunks(s.storage.sql);
