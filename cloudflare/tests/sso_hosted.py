@@ -18,10 +18,25 @@ def evaluate(code):
 def rpc(name,body):return evaluate('(async()=>{const r=await fetch('+json.dumps('/api/rpc/'+name)+',{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify('+json.dumps(body)+')});return {status:r.status,data:await r.json()}})()')
 def passed(name):cases.append(name);print(json.dumps({'passed':name}),flush=True)
 try:
- browser('open',base+'/api/auth/login');browser('wait','input[name=uidField]') if False else None
- browser('wait','--text','Sign in to Easy Rent');browser('snapshot','-i','-c')
+ browser('open',base+'/api/auth/login')
+ # Authentik renders shadow-root controls; its heading can precede usable input.
+ for attempt in range(2):
+  end=time.monotonic()+15
+  while time.monotonic()<end:
+   snapshot=browser('snapshot','-i','-c')
+   if 'textbox "Email or Username"' in snapshot:break
+   time.sleep(.4)
+  if 'textbox "Email or Username"' in snapshot:break
+  if attempt==0:browser('reload')
+ else:raise RuntimeError('Authentik username control did not render')
  browser('find','role','textbox','fill',u['username'],'--name','Email or Username','--exact');browser('find','role','button','click','--name','Log in','--exact')
- browser('wait','input[type=password]');browser('snapshot','-i','-c');browser('find','role','textbox','fill',u['password'],'--name','Password','--exact');browser('find','role','button','click','--name','Continue','--exact')
+
+ end=time.monotonic()+25
+ while time.monotonic()<end:
+  if 'textbox "Password"' in browser('snapshot','-i','-c'):break
+  time.sleep(.4)
+ else:raise RuntimeError('Authentik password control did not render')
+ browser('find','role','textbox','fill',u['password'],'--name','Password','--exact');browser('find','role','button','click','--name','Continue','--exact')
  if a.role in ['external','service']:
   browser('wait','--text','Permission denied');passed(a.role+' denied by actual Authentik application policy')
  else:
@@ -32,7 +47,7 @@ try:
   private=rpc('fetchRecords',{'requests':[{'pointer':{'table':'block','id':'b324263e-5e0d-8310-b2bc-01f96bf428a2'}}]})
   assert 'EASYRENT'not in json.dumps(private['data']);file=evaluate('fetch('+json.dumps('/files/'+selection['referenceFile']+'/original')+').then(r=>r.status)');assert file in [401,403,404];passed('owner-private EasyRent records and file remain inaccessible')
   if a.role=='member':
-   denied=rpc('getWorkspaceSettings',{'spaceId':selection['spaceId']});assert denied['status'] in [403,404],denied;passed('editor administration denied')
+   denied=rpc('getAuditLog',{'spaceId':selection['spaceId'],'limit':1});assert denied['status']==403,denied;passed('editor administration denied')
   linked=evaluate('fetch("/api/auth/status").then(r=>r.json())');assert linked['linked'];passed('SSO identity link persists')
   # These are our exact synthetic accounts, with no owned workspace or business records.
   deletion=rpc('deleteAccount',{'email':u['username']+'@example.test','confirmWorkspaceIds':[]});assert deletion['status']==200 and deletion['data']['deletedWorkspaces']==0,deletion;passed('exact synthetic app account cleanup preserves existing workspace')

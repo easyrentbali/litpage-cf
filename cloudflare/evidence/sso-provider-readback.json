@@ -1,0 +1,43 @@
+{
+  "account": "0369cdefda56cab0966bfe7cccb10bdd",
+  "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+  "workerVersion": "0505dbfa-f696-4620-aeb9-860cc1610799",
+  "bindings": [
+    {
+      "name": "APP_ENV_JSON",
+      "type": "secret_text"
+    },
+    {
+      "name": "ASSETS",
+      "type": "assets"
+    },
+    {
+      "name": "CONTROL_TOKEN",
+      "type": "secret_text"
+    },
+    {
+      "name": "ENABLE_JOBS",
+      "type": "plain_text"
+    },
+    {
+      "name": "INSTALLATION",
+      "type": "durable_object_namespace",
+      "class_name": "LitpageInstallation"
+    },
+    {
+      "name": "SOURCE",
+      "type": "plain_text"
+    },
+    {
+      "name": "UPLOADS",
+      "type": "r2_bucket",
+      "bucket_name": "litpage-cf-private"
+    }
+  ],
+  "domain": {
+    "url": "https://litpage-cf.intra.easyrentbali.com",
+    "worker": "litpage-cf",
+    "unrelatedDomainsUnchanged": true,
+    "domainId": "0669626847d3c6daa2ad1079a2865afc05a9b401"
+  }
+}

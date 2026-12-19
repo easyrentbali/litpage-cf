@@ -8,3 +8,6 @@ Upstream collection/view creation omits created_time. Validate their exact creat
 
 ## LRN-20261219-CF-03 — Publication and readers (verified)
 Acknowledged file chunks remain durable until R2 checksum/readback succeeds. Reconcile a lost response before retrying; reader leases prevent concurrent cleanup from truncating a pending download. Evidence: native-focused failure tests and hosted restart with one pending file.
+
+## LRN-20261220-SSO-01 — Stable identities and original data (verified)
+Authentik user_uuid subject mode returns the UUID string, not the separate hashed user UID. Inspect actual provider claims and verify real sign-in before pinning an owner link. Never use email-only linking: the shared default email scope sets email_verified=false. The authorized admin123 mapping uses both UUID and subject to the existing owner; default landing opens the original suitcase database. Evidence: cloudflare/evidence/sso-admin-acceptance.json; signed OIDC browser sign-in and original file hash. Native sessions retain their normal expiry after IdP logout/deactivation.

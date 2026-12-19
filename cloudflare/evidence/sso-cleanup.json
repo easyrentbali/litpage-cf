@@ -1,0 +1,52 @@
+{
+  "syntheticAuthentikUsersRemoved": 5,
+  "syntheticLocalAccountsAnonymized": 2,
+  "existingWorkspaceDeleted": false,
+  "initialRolloutAccountDetached": true,
+  "initialRolloutProfileRetained": true,
+  "businessContentRemoved": false,
+  "browsers": [
+    {
+      "session": "litpage-sso-discovery-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-admin-final-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-member-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-admin-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-external-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-service-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-testerarmy-20261220",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-sso-recovery-20261220",
+      "active": false,
+      "survivors": []
+    }
+  ],
+  "nativeRecoveryPassed": true,
+  "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82"
+}

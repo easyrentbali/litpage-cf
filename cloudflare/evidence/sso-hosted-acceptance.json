@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+  "workerVersion": "0505dbfa-f696-4620-aeb9-860cc1610799",
+  "url": "https://litpage-cf.intra.easyrentbali.com",
+  "testerArmyRun": "01a28f31-53a1-7372-a7ae-7cfd7c556334",
+  "tests": 4,
+  "checks": [
+    {
+      "passed": true,
+      "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+      "role": "member",
+      "cases": [
+        "member real authorization-code PKCE login",
+        "existing workspace and editor role",
+        "owner-private EasyRent records and file remain inaccessible",
+        "editor administration denied",
+        "SSO identity link persists",
+        "exact synthetic app account cleanup preserves existing workspace"
+      ],
+      "url": "https://litpage-cf.intra.easyrentbali.com"
+    },
+    {
+      "passed": true,
+      "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+      "role": "admin",
+      "cases": [
+        "admin real authorization-code PKCE login",
+        "existing workspace and membership_admin role",
+        "owner-private EasyRent records and file remain inaccessible",
+        "SSO identity link persists",
+        "exact synthetic app account cleanup preserves existing workspace"
+      ],
+      "url": "https://litpage-cf.intra.easyrentbali.com"
+    },
+    {
+      "passed": true,
+      "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+      "role": "external",
+      "cases": [
+        "external denied by actual Authentik application policy"
+      ],
+      "url": "https://litpage-cf.intra.easyrentbali.com"
+    },
+    {
+      "passed": true,
+      "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+      "role": "service",
+      "cases": [
+        "service denied by actual Authentik application policy"
+      ],
+      "url": "https://litpage-cf.intra.easyrentbali.com"
+    }
+  ],
+  "disabledPolicyOnly": [
+    {
+      "role": "member",
+      "expected": true,
+      "passing": true
+    },
+    {
+      "role": "admin",
+      "expected": true,
+      "passing": true
+    },
+    {
+      "role": "external",
+      "expected": false,
+      "passing": false
+    },
+    {
+      "role": "service",
+      "expected": false,
+      "passing": false
+    },
+    {
+      "role": "disabled",
+      "expected": false,
+      "passing": false
+    }
+  ],
+  "recovery": {
+    "anonymousApi": 401,
+    "initialRolloutAccountDetached": true,
+    "recoveryLogin": true,
+    "source": {
+      "activation": "8d690ef8-eb34-4eec-8420-326d0e4f540e",
+      "containers": false,
+      "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+      "storage": "durable-sqlite"
+    },
+    "uid": "d60c38bf-28c0-48cb-8f48-27f420838445"
+  },
+  "priorFailedRun": {
+    "run": "01a28f2f-4815-7769-aa48-f7358261c21c",
+    "reason": "Test readiness waited on heading rather than shadow-root login control; no synthetic credential admission occurred",
+    "resolved": "Poll actual rendered controls, with one bounded precredential reload"
+  }
+}

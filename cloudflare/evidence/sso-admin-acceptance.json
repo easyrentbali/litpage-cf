@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82",
+  "url": "https://litpage-cf.intra.easyrentbali.com",
+  "method": "Existing admin123 credentials through ERP staff alternative in Authentik default flow",
+  "originalOwnerPreserved": true,
+  "originalSpaceViewPreserved": true,
+  "landingPage": "EASYRENT 💼",
+  "landingRoute": "/easyrentdocs8705/b324263e5e0d8310b2bc01f96bf428a2",
+  "allRecordsTabRendered": true,
+  "originalPrivateFile": {
+    "anonymousStatus": 404,
+    "bytes": 22722,
+    "sha256": "2dee8a7609b445d6fee1ed5606cd2e648db30414bba46b4f841f182f429c29fb",
+    "status": 200
+  },
+  "accountSettings": {
+    "accountVisible": true,
+    "authentikLabel": true,
+    "connectedControl": false
+  },
+  "containers": false,
+  "datasetBaseline": "data-reconciliation.json: 42350 records and 1202 file hashes; SSO does not reimport or modify business content",
+  "limits": "This SSO run checks original owner, page/view rendering and one original file; it does not rehash every migrated attachment."
+}
