@@ -4,7 +4,7 @@
 Match Flowplan Authentik SSO, retain native recovery, and let admin123 access the existing suitcase EasyRent page and full imported dataset.
 
 ## Next Step
-Publish sanitized acceptance evidence and final handoff; verify remote main source.
+Complete. Runtime and evidence are published; preserve private recovery material.
 
 ## Current Phase
 Phase 5
@@ -35,7 +35,7 @@ Phase 5
 ### Phase 5: Delivery
 - [x] Review outputs
 - [x] Deliver to user
-- **Status:** in_progress
+- **Status:** complete
 
 ## Decisions Made
 | Decision | Rationale |

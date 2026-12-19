@@ -2,3 +2,4 @@
 {"at": "2026-12-19T16:36:19.228120+00:00", "event": "implemented", "checks": "47 focused/native; all types/build; audit zero", "next": "exact-source deployment and serial browser"}
 {"at": "2026-12-19T16:46:17.827007+00:00", "event": "hosted_owner_verified", "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82", "workerVersion": "0505dbfa-f696-4620-aeb9-860cc1610799", "adminLanding": "EASYRENT suitcase page", "originalOwner": true, "originalFileHashMatch": true}
 {"at": "2026-12-20T00:48:35.866747+08:00", "event": "hosted_verification_complete", "source": "ea3ef4de1cbb901b84ebab2a34eace5350bcce82", "workerVersion": "0505dbfa-f696-4620-aeb9-860cc1610799", "testerArmyTests": 4, "cleanup": "8 named sessions, zero owned survivors; 5 synthetic IdP users removed"}
+{"at": "2026-12-20T00:49:43.235596+08:00", "event": "publication_verified", "evidenceCommit": "3a93a0b869d02d95ee14f55052ac00d7c57efc03", "target": "origin/main", "force": false, "remoteShaMatched": true}
