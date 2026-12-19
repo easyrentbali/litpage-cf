@@ -1,6 +1,7 @@
 // SQLite persistence (node:sqlite). Records are stored as JSON rows keyed by (table, id), mirroring
 // the record model; a change log (lsn) lets clients resync after reconnecting.
 import { DatabaseSync } from 'node:sqlite';
+import { nativeScope } from '../../../cloudflare/runtime.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { BaseRecord, Table } from '@nc/shared/records.ts';
@@ -152,6 +153,8 @@ export function recordsInSpace<T extends BaseRecord = BaseRecord>(table: Table, 
 }
 
 export function tx<T>(fn: () => T): T {
+  const native = nativeScope();
+  if (native) return native.storage.transactionSync(fn);
   db.exec('BEGIN IMMEDIATE');
   try {
     const out = fn();

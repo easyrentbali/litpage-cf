@@ -22,7 +22,7 @@ import { notificationsOf } from './read.ts';
 import { discussionVisible, visibleCollection } from '../visibility.ts';
 import type { AgentEnv, ApprovalPayload, Risk, StepRef, ToolOutput, ToolRun } from './types.ts';
 import { listMessages } from '../threads.ts';
-import { readStoredFile } from '../../content/files.ts';
+import { readStoredFile, hydrateFiles } from '../../content/files.ts';
 import { csvToDb } from '../../content/csv.ts';
 
 const MAX_BLOCKS_PER_CALL = 3000;
@@ -735,7 +735,7 @@ export const proposePlan: ToolRun = async (env, input, stepId) => {
 };
 
 /** The CSV attachment of this chat named `name` (else the most recent CSV / TSV), read with the user's access. */
-function attachedCsv(env: AgentEnv, name: string): { name: string; text: string } {
+async function attachedCsv(env: AgentEnv, name: string): Promise<{ name: string; text: string }> {
   if (!env.threadId) throw new AiError('bad_request', 'Attach a CSV file to the chat first.', 400);
   const files: { id: string; title: string }[] = [];
   for (const m of listMessages(env.threadId)) {
@@ -747,6 +747,7 @@ function attachedCsv(env: AgentEnv, name: string): { name: string; text: string 
   const wanted = name.trim().toLowerCase();
   const hit = wanted ? [...files].reverse().find((f) => f.title.toLowerCase() === wanted || f.title.toLowerCase().includes(wanted)) : files[files.length - 1];
   if (!hit) throw new AiError('not_found', files.length ? `No attached CSV is called “${name}”. Attached: ${files.map((f) => f.title).join(', ')}.` : 'There is no CSV file attached to this chat.', 404);
+  await hydrateFiles([hit.id], env.userId);
   const file = readStoredFile(hit.id, env.userId);
   if (!file) throw new AiError('not_found', `“${hit.title}” is no longer available.`, 404);
   const buf = file.data;
@@ -755,7 +756,7 @@ function attachedCsv(env: AgentEnv, name: string): { name: string; text: string 
 }
 
 export const importCsv: ToolRun = async (env, input, stepId) => {
-  const file = attachedCsv(env, typeof input.file === 'string' ? input.file : '');
+  const file = await attachedCsv(env, typeof input.file === 'string' ? input.file : '');
   const title = (typeof input.title === 'string' && input.title.trim() ? input.title.trim() : file.name.replace(/\.(csv|tsv)$/i, '')).slice(0, 200) || 'Imported CSV';
   const spec = csvToDb(title, file.text);
   if (!spec.rows.length && Object.keys(spec.schema).length <= 1) throw new AiError('bad_request', `“${file.name}” has no rows to import.`, 400);

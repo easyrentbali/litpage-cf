@@ -54,7 +54,7 @@ class Realtime {
     });
   }
 
-  private onConnection(ws: WebSocket, userId: string, req: IncomingMessage) {
+  onConnection(ws: WebSocket, userId: string, req: IncomingMessage) {
     const url = new URL(req.url ?? '/ws', 'http://x');
     const client: Client = { ws, userId, clientId: (url.searchParams.get('clientId') ?? '').slice(0, 100), spaces: new Set(), page: null, presence: null };
     this.clients.add(client);

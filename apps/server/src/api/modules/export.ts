@@ -22,7 +22,7 @@ import { audit } from '../../audit.ts';
 import { hit, RateLimitError } from '../../ratelimit.ts';
 import { exportPrintBundle, exportTree, safeName, blockTitle, PDF_PAGE_SIZES, type ExportFile, type ExportFormat } from '../../content/render.ts';
 import { writeZip } from '../../content/zip.ts';
-import { fileIdFromUrl, fileRow, readStoredFile, storeFile } from '../../content/files.ts';
+import { fileIdFromUrl, fileRow, readStoredFile, storeFile, hydratedRender, removeStoredFileBytes } from '../../content/files.ts';
 import { pushNotification } from '../../notify.ts';
 import { cancelJob, registerJobHandler, scheduleJob } from '../../scheduler.ts';
 import { db } from '../../db.ts';
@@ -76,6 +76,7 @@ registerJobHandler('export_expire', (payload: { fileId?: string }) => {
   const row = payload?.fileId ? fileRow(payload.fileId) : undefined;
   if (!row) return;
   db.prepare('DELETE FROM files WHERE id = ?').run(row.id);
+  removeStoredFileBytes(row);
   try {
     rmSync(row.path, { force: true });
   } catch {
@@ -128,7 +129,7 @@ const validTimeZone = (tz: unknown): string | undefined => {
 };
 
 export const handlers: Record<string, Handler> = {
-  startPageExport(ctx, body) {
+  async startPageExport(ctx, body) {
     const uid = requireUser(ctx);
     const opts = body?.exportOptions ?? {};
     const blockId = body?.blockId ?? body?.block?.id;
@@ -145,7 +146,7 @@ export const handlers: Record<string, Handler> = {
     // PDF › Include subpages is a Business/Enterprise feature (other plans show an upgrade tooltip)
     const pdfSubpages = fmt === 'pdf' && !!includeSubpages && (space?.plan_type === 'business' || space?.plan_type === 'enterprise');
     const pageFormat = String(body?.pageFormat ?? opts.pdfFormat ?? 'A4');
-    const res = exportTree(block.id, {
+    const res = await hydratedRender(() => exportTree(block.id, {
       format: fmt,
       includeSubpages: fmt === 'pdf' ? pdfSubpages : !!includeSubpages,
       includeFiles: fmt !== 'pdf' && !!includeFiles,
@@ -160,7 +161,7 @@ export const handlers: Record<string, Handler> = {
         const f = readStoredFile(url, uid, { anyUser: true });
         return f ? { name: f.name, data: f.data } : null;
       },
-    });
+    }), uid);
     if (!res || !res.files.length) throw new ApiError('Nothing to export', 400);
     const base = safeName(blockTitle(block));
     // Settings › Audit log: "Exported {pageName}"
@@ -191,7 +192,7 @@ export const handlers: Record<string, Handler> = {
     return { url: stored.url, exportURL: stored.url, filename: stored.name, fileName: stored.name, pages, files: files.length };
   },
 
-  exportWorkspace(ctx, { spaceId, format, pageFormat, scale }) {
+  async exportWorkspace(ctx, { spaceId, format, pageFormat, scale }) {
     const uid = requireUser(ctx);
     const space = getRecord<SpaceRecord>('space', String(spaceId));
     if (!space || !space.permissions?.some((p) => p.type === 'user_permission' && p.user_id === uid && p.role !== 'none')) throw new ApiError('Not a member of this workspace', 403);
@@ -235,13 +236,13 @@ export const handlers: Record<string, Handler> = {
       for (const id of group.ids) {
         const b = getRecord<BlockRecord>('block', id);
         if (!b || !b.alive || !canRead(id)) continue;
-        const res = exportTree(id, {
+        const res = await hydratedRender(() => exportTree(id, {
           format: fmt, includeSubpages: true, includeFiles: true, canRead, userId: uid,
           readUpload: (url) => {
             const f = readStoredFile(url, uid, { anyUser: true });
             return f ? { name: f.name, data: f.data } : null;
           },
-        });
+        }), uid);
         for (const f of res?.files ?? []) files.push({ path: group.dir + f.path, data: f.data });
       }
     }

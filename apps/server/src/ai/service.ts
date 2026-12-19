@@ -27,6 +27,7 @@ import { effectiveApprovalMode, userAiPrefs, workspaceAiPolicy, type ApprovalMod
 import { autoEffort, capabilities, modelLabel, resolveModel, webToolDefs, type TaskKind } from './models.ts';
 import { waitForApproval } from './approvals.ts';
 import { turnChanges, type TouchedPage } from './changes.ts';
+import { hydrateFiles } from '../content/files.ts';
 import { fileResolver, prepareAttachments } from './attachments.ts';
 import { chatMcpTools, runChatMcpTool } from './mcp.ts';
 import { automaticSkills, skillById } from './skills.ts';
@@ -382,6 +383,7 @@ export async function executeChatTurn(prep: PreparedChat, ev: TurnEvents = {}, s
 
   // ---- request
   const history: StoredMessage[] = messages.map((m) => ({ role: m.role, text: m.data.text, contexts: m.data.contexts, status: m.data.status === 'stopped' ? 'stopped' : undefined, meta: m.data.meta }));
+  await hydrateFiles(history.flatMap(m => (m.contexts ?? []).filter(c => c.kind === "file").map(c => c.pageId)), p.userId);
   const persona = aiPersona(p.userId);
   const skills = mode === 'ask' ? [] : automaticSkills(p.userId, p.spaceId);
   const req: ModelRequest = buildChatRequest(history, skills.length ? { ...(persona ?? {}), skills } : persona, {

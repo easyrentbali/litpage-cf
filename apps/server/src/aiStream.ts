@@ -1,3 +1,4 @@
+import { hydrateFiles } from './content/files.ts';
 // AI streaming endpoint: POST /api/ai/stream (Server-Sent Events), and MCP server endpoint
 // POST /api/mcp (JSON-RPC, see ai/litMcp.ts).
 // Body: { kind: 'chat' | 'writer' | 'block', ...params }. Validation errors (including the missing
@@ -50,6 +51,7 @@ export function registerAiRoutes(app: Hono) {
     try {
       const kind = String(body?.kind ?? '');
       if (kind === 'chat') {
+        await hydrateFiles((Array.isArray(body?.attachments) ? body.attachments : []).map((f: any) => String(f?.url ?? f?.id ?? "")), userId);
         const prep = prepareChatTurn(parseChatParams(userId, { ...body, clientId: c.req.header('x-lit-client-id') }));
         meta = { threadId: prep.thread.id, title: prep.thread.title, userMessageId: prep.userMessage?.id ?? null, truncated: prep.truncated };
         job = async (ev, signal) => {

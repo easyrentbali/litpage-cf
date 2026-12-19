@@ -23,7 +23,7 @@ import { parseMarkdown } from '../../content/markdown.ts';
 import { parseHtml } from '../../content/html.ts';
 import { CSV_COLUMN_TYPES, csvToDb, inferColumnType, parseCsv, parseDateCell, rowsToDb } from '../../content/csv.ts';
 import { readZip, type ZipEntry } from '../../content/zip.ts';
-import { readStoredFile, storeFile, mimeFor } from '../../content/files.ts';
+import { readStoredFile, storeFile, mimeFor, hydrateFiles } from '../../content/files.ts';
 import { docxToSpecs } from '../../content/docx.ts';
 import { pdfToSpecs } from '../../content/pdf.ts';
 import { opmlToSpecs, tsvToRows, xlsxToRows } from '../../content/sheets.ts';
@@ -307,7 +307,8 @@ function csvRowsOf(name: string, data: Buffer): string[][] {
 const MERGEABLE: PropertyType[] = ['title', 'text', 'number', 'select', 'multi_select', 'status', 'date', 'checkbox', 'url', 'email', 'phone_number'];
 
 export const handlers: Record<string, Handler> = {
-  importFiles(ctx, { spaceId, parent, files, csvTypes }) {
+  async importFiles(ctx, { spaceId, parent, files, csvTypes }) {
+    await hydrateFiles((Array.isArray(files) ? files : []).slice(0, MAX_FILES).map((f: any) => String(f?.url ?? f?.id ?? "")), requireUser(ctx));
     const uid = requireUser(ctx);
     const space = spaceOrThrow(spaceId, uid);
     const list = (Array.isArray(files) ? files : []).slice(0, MAX_FILES);
@@ -363,9 +364,10 @@ export const handlers: Record<string, Handler> = {
   },
 
   /** CSV import step 2 (column mapping): header, inferred types and sample values; with blockId, the database to merge into. */
-  previewCsv(ctx, { spaceId, url, name, blockId }) {
+  async previewCsv(ctx, { spaceId, url, name, blockId }) {
     const uid = requireUser(ctx);
     const space = spaceOrThrow(spaceId, uid);
+    await hydrateFiles([String(url ?? "")], uid);
     const { file } = uploadOf({ url, name }, uid, space);
     let rows: string[][];
     try {
@@ -388,11 +390,12 @@ export const handlers: Record<string, Handler> = {
   },
 
   /** "Merge with CSV": append the CSV's rows to an existing database (no updates of existing rows, as expected). */
-  mergeCsv(ctx, { blockId, url, name, mapping }) {
+  async mergeCsv(ctx, { blockId, url, name, mapping }) {
     const uid = requireUser(ctx);
     const { block, col } = databaseOrThrow(blockId, uid);
     const space = spaceOrThrow(block.space_id, uid);
     importRateLimit(uid, 1);
+    await hydrateFiles([String(url ?? "")], uid);
     const { file } = uploadOf({ url, name }, uid, space);
     let rows: string[][];
     try {

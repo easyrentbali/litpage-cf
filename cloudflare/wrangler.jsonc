@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "litpage-cf",
+  "main": "./dist/worker.js",
+  "no_bundle": true,
+  "account_id": "0369cdefda56cab0966bfe7cccb10bdd",
+  "compatibility_date": "2026-12-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "../apps/web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/files/*", "/ws", "/v1/*", "/__control/*", "/__native/*"] },
+  "durable_objects": { "bindings": [{ "name": "INSTALLATION", "class_name": "LitpageInstallation" }] },
+  "migrations": [{ "tag": "native-v1", "new_sqlite_classes": ["LitpageInstallation"] }],
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "litpage-cf-private" }],
+  "vars": { "SOURCE": "unbuilt", "ENABLE_JOBS": "0" },
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  "limits": { "cpu_ms": 30000 }
+}

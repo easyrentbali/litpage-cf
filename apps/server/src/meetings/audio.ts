@@ -12,7 +12,7 @@ import type { BlockRecord, SpaceRecord } from '@nc/shared/records.ts';
 import { roleAtLeast } from '@nc/shared/permissions.ts';
 import { db, getRecord } from '../db.ts';
 import { blockRole } from '../records.ts';
-import { fileRow } from '../content/files.ts';
+import { fileRow, readStoredFile, hydrateFiles, removeStoredFileBytes } from '../content/files.ts';
 import { registerJobHandler, scheduleJob, getJob, cancelJob } from '../scheduler.ts';
 import {
   MeetingError, assertCanEdit, assertEnabled, assertNotTemplate, deleteTranscript, ensureStructure, importSegments, meetingBlock, recordState, spaceSetting,
@@ -57,6 +57,7 @@ function removeFile(fileId: string) {
   const row = fileRow(fileId);
   if (!row) return;
   try {
+    removeStoredFileBytes(row);
     if (existsSync(row.path)) unlinkSync(row.path);
   } catch {
     /* already gone */
@@ -130,9 +131,12 @@ export async function transcribeUploaded(blockId: string, userId: string): Promi
   if (!provider) return fail('This recording could not be transcribed.', 'stt_unavailable');
   // only a file uploaded as this block's audio (not whatever id the state names)
   const row = isBlockAudio(blockId, audio.file_id) ? fileRow(audio.file_id) : undefined;
-  if (!row || !existsSync(row.path)) return fail('Audio recovery is unavailable. The local recording may have expired.', 'audio_missing');
+  if (!row) return fail('Audio recovery is unavailable. The local recording may have expired.', 'audio_missing');
   try {
-    const out = await provider.transcribe({ data: readFileSync(row.path), mime: audio.mime, name: audio.name, language: st.language });
+    await hydrateFiles([row.id], userId, { anyUser: true });
+    const bytes = readStoredFile(row.id, userId, { anyUser: true });
+    if (!bytes) return fail("Audio recovery is unavailable.", "audio_missing");
+    const out = await provider.transcribe({ data: bytes.data, mime: audio.mime, name: audio.name, language: st.language });
     importSegments(blockId, userId, out.segments);
     removeBlockAudio(blockId, audio.file_id);
     recordState(userId, meetingBlock(blockId), { state: 'transcript_ready', error: undefined, audio: { ...audio, status: 'deleted' } }, 'transcribed');

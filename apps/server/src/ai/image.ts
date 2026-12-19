@@ -13,7 +13,7 @@ import { roleAtLeast } from '@nc/shared/permissions.ts';
 import { getRecord } from '../db.ts';
 import { applyTransactions, blockRole } from '../records.ts';
 import { aiAllowed, count, hit } from '../ratelimit.ts';
-import { storeFile, readStoredFile, type StoredFile } from '../content/files.ts';
+import { storeFile, readStoredFile, hydrateFiles, type StoredFile } from '../content/files.ts';
 import { AiError, aiConfigured, mapError, NO_KEY_MESSAGE, runStream, type ClaudeLike } from './client.ts';
 import { workspaceAiPolicy } from './aiPolicy.ts';
 import { isMember, readPage } from './context.ts';
@@ -276,6 +276,7 @@ export async function editBlockImage(input: { userId: string; blockId: unknown; 
   const instruction = String(input.instruction ?? '').trim().slice(0, 4000);
   if (!instruction) throw new ImageError('bad_request', 'Describe what to change.', 400);
   const provider = imageProvider();
+  if (meta) await hydrateFiles([meta.file_id], null, { anyUser: true });
   const src = meta ? readStoredFile(meta.file_id, null, { anyUser: true }) : null;
   if (!meta || !src || !provider.canEdit(src.mime)) {
     throw new ImageError('unavailable', 'Edit with AI is only available for images created with Litpage AI.', 400);

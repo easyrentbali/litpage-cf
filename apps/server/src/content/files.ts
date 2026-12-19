@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { newId } from '@nc/shared/ids.ts';
 import { DATA_DIR, db } from '../db.ts';
+import { nativeScope, stageNativeFile, cacheNativeFile, readNativeFile, deleteNativeFile } from '../../../../cloudflare/runtime.ts';
 
 export interface StoredFile {
   id: string;
@@ -59,7 +60,7 @@ export function storeFile(
   const buf = typeof data === 'string' ? Buffer.from(data, 'utf8') : data;
   const clean = cleanFileName(name);
   const path = join(DATA_DIR, 'files', id);
-  writeFileSync(path, buf);
+  if (nativeScope()) stageNativeFile(id, buf); else writeFileSync(path, buf);
   const type = mime ?? mimeFor(clean);
   db.prepare('INSERT INTO files (id, space_id, user_id, name, mime, size, path, created_time, private, render) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, spaceId, userId, clean, type, buf.length, path, Date.now(), opts.private ? 1 : 0, opts.render ? 1 : 0);
@@ -97,10 +98,11 @@ export function readStoredFile(urlOrId: string, userId: string | null, opts?: { 
   const id = fileIdFromUrl(urlOrId) ?? (UUID.test(urlOrId) ? urlOrId : null);
   if (!id) return null;
   const row = fileRow(id);
-  if (!row || !existsSync(row.path)) return null;
+  if (!row || (!nativeScope() && !existsSync(row.path))) return null;
   if (row.private && row.user_id !== userId) return null;
   if (!opts?.anyUser && row.user_id && row.user_id !== userId) return null;
-  return { name: row.name, mime: row.mime, data: readFileSync(row.path) };
+  if (nativeScope() && !readNativeFile(row.id)) return null;
+  return { name: row.name, mime: row.mime, data: (nativeScope() ? readNativeFile(row.id) : readFileSync(row.path))! };
 }
 
 // Types a browser displays without running code: served inline. Everything else is an attachment.
@@ -134,4 +136,29 @@ export function fileHeaders(row: FileRow, download = false): Record<string, stri
     ...base, 'Content-Type': mime === 'image/svg+xml' ? 'image/svg+xml' : 'application/octet-stream', 'Content-Disposition': disposition('attachment'),
     'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'",
   };
+}
+
+/** Native R2 reads are asynchronous; the existing parsers/renderers remain synchronous. */
+export async function hydrateFiles(refs: string[], userId: string | null, opts?: { anyUser?: boolean }) {
+  if (!nativeScope()) return;
+  for (const ref of new Set(refs)) {
+    const row = fileRow(fileIdFromUrl(ref) ?? ref);
+    if (!row || (row.private && row.user_id !== userId) || (!opts?.anyUser && row.user_id && row.user_id !== userId)) continue;
+    await cacheNativeFile(row.id, row.size);
+  }
+}
+/** Two read-only render passes discover files before the final export is generated. */
+export async function hydratedRender<T>(render: () => T, userId: string): Promise<T> {
+  const s = nativeScope();
+  if (!s) return render();
+  s.missingFiles = new Set();
+  let result: T;
+  try { result = render(); } finally { /* retain discovery until hydration */ }
+  const refs = [...s.missingFiles]; s.missingFiles = undefined;
+  if (!refs.length) return result;
+  await hydrateFiles(refs, userId, { anyUser: true });
+  return render();
+}
+export function removeStoredFileBytes(row: FileRow) {
+  if (nativeScope()) deleteNativeFile(row.id);
 }

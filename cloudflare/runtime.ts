@@ -1,0 +1,91 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+export interface NativeScope {
+  storage: any;
+  bucket: any;
+  fileCache: Map<string, Buffer>;
+  missingFiles?: Set<string>;
+  schedule: () => void;
+  after: Promise<unknown>[];
+}
+export const nativeScopes = new AsyncLocalStorage<NativeScope>();
+export function nativeScope() { return nativeScopes.getStore(); }
+export function requiredScope() { const s = nativeScope(); if (!s) throw Error('Native storage context missing'); return s; }
+const CHUNK = 256 * 1024;
+export function installFileStaging(sql: any) {
+  sql.exec('CREATE TABLE IF NOT EXISTS _cf_file_chunks(id TEXT NOT NULL,n INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(id,n)); CREATE TABLE IF NOT EXISTS _cf_file_pending(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL);');
+}
+export function stageNativeFile(id: string, data: Buffer) {
+  const s = requiredScope();
+  if (data.length > 50 * 1024 * 1024) throw Error('File exceeds the native 50 MiB upload limit');
+  s.storage.transactionSync(() => {
+    for (let n = 0; n * CHUNK < data.length; n++) s.storage.sql.exec('INSERT INTO _cf_file_chunks VALUES(?,?,?)', id, n, Uint8Array.from(data.subarray(n * CHUNK, (n + 1) * CHUNK)).buffer);
+    s.storage.sql.exec('INSERT INTO _cf_file_pending VALUES(?,?)', id, data.length);
+  });
+  s.schedule();
+}
+export async function nativeFileBody(id: string): Promise<any | null> {
+  const s = requiredScope();
+  const pending = s.storage.sql.exec('SELECT bytes FROM _cf_file_pending WHERE id=?', id).toArray()[0];
+  if (pending) {
+    const storage = s.storage;
+    let n = 0;
+    const stream = new ReadableStream({ pull(controller) {
+      const chunk = storage.sql.exec('SELECT data FROM _cf_file_chunks WHERE id=? AND n=?', id, n++).toArray()[0];
+      if (chunk) controller.enqueue(new Uint8Array(chunk.data)); else controller.close();
+    } });
+    const Fixed = (globalThis as any).FixedLengthStream;
+    if (!Fixed) return stream;
+    const fixed = new Fixed(pending.bytes);
+    const piping = stream.pipeTo(fixed.writable);s.after.push(piping);
+    return fixed.readable;
+  }
+  return (await s.bucket.get('files/' + id))?.body ?? null;
+}
+export async function cacheNativeFile(id: string, size: number) {
+  const s = requiredScope();
+  if (s.fileCache.has(id)) return;
+  const used = [...s.fileCache.values()].reduce((n, x) => n + x.length, 0);
+  if (size > 32 * 1024 * 1024 || used + size > 40 * 1024 * 1024) throw Error('This operation exceeds the native file processing memory limit; download the file or split the import/export');
+  const body = await nativeFileBody(id);
+  if (!body) throw Error('Stored file content missing');
+  const bytes = Buffer.from(await new Response(body).arrayBuffer());
+  if (bytes.length !== size) throw Error('Stored file size mismatch');
+  s.fileCache.set(id, bytes);
+}
+export function readNativeFile(id: string): Buffer | null {
+  const s = requiredScope(), hit = s.fileCache.get(id);
+  if (hit) return hit;
+  const pending = s.storage.sql.exec('SELECT bytes FROM _cf_file_pending WHERE id=?', id).toArray()[0];
+  if (pending) {
+    if (pending.bytes > 32 * 1024 * 1024) throw Error('File exceeds processing memory limit');
+    return Buffer.concat(s.storage.sql.exec('SELECT data FROM _cf_file_chunks WHERE id=? ORDER BY n', id).toArray().map((x: any) => Buffer.from(x.data)));
+  }
+  if (s.missingFiles) { s.missingFiles.add(id); return null; }
+  throw Error('Native file consumer must hydrate bytes before synchronous processing');
+}
+export function deleteNativeFile(id: string) {
+  const s = requiredScope();
+  s.storage.transactionSync(() => {
+    s.storage.sql.exec('DELETE FROM _cf_file_chunks WHERE id=?', id);
+    s.storage.sql.exec('DELETE FROM _cf_file_pending WHERE id=?', id);
+    s.storage.sql.exec('INSERT OR IGNORE INTO _cf_file_deletes(id) VALUES(?)', id);
+  });
+  s.schedule();
+}
+export async function publishNativeFiles() {
+  const s = requiredScope();
+  const files = s.storage.sql.exec('SELECT id,bytes FROM _cf_file_pending LIMIT 4').toArray();
+  for (const f of files) {
+    const body = await nativeFileBody(f.id);
+    await s.bucket.put('files/' + f.id, body, { customMetadata: { size: String(f.bytes) } });
+    const head = await s.bucket.head('files/' + f.id);
+    if (!head || head.size !== f.bytes) throw Error('R2 file publication readback mismatch');
+    s.storage.transactionSync(() => {
+      s.storage.sql.exec('DELETE FROM _cf_file_chunks WHERE id=?', f.id);
+      s.storage.sql.exec('DELETE FROM _cf_file_pending WHERE id=?', f.id);
+    });
+  }
+  for (const f of s.storage.sql.exec('SELECT id FROM _cf_file_deletes LIMIT 16').toArray()) {
+    await s.bucket.delete('files/' + f.id); s.storage.sql.exec('DELETE FROM _cf_file_deletes WHERE id=?', f.id);
+  }
+}

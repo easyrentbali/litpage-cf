@@ -21,6 +21,7 @@ import { registerAiRoutes } from './aiStream.ts';
 import { registerMailRoutes } from './mail.ts';
 import { registerPublicApi } from './publicApi/routes.ts';
 import { cleanFileName, cleanMime, fileHeaders, fileRow, storeFile } from './content/files.ts';
+import { nativeScope, nativeFileBody } from '../../../cloudflare/runtime.ts';
 import { hit } from './ratelimit.ts';
 import { audit } from './audit.ts';
 import { pageIdOf } from './search.ts';
@@ -48,9 +49,10 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const DEMO_MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Behind a reverse proxy (NC_TRUST_PROXY=1) the client address / scheme come from X-Forwarded-* headers. */
 const TRUST_PROXY = process.env.NC_TRUST_PROXY === '1';
-const EXTRA_ORIGINS = new Set((process.env.NC_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+const EXTRA_ORIGINS = new Set((process.env.NC_ALLOWED_ORIGINS ?? '').split(',').map((s: string) => s.trim()).filter(Boolean));
 
 export function clientIp(c: Context): string {
+  if (nativeScope()) return c.req.header("x-litpage-client-ip") ?? "";
   if (TRUST_PROXY) {
     const fwd = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
     if (fwd) return fwd;
@@ -183,11 +185,11 @@ app.post('/api/upload', bodyLimit({ maxSize: isDemoMode() ? DEMO_MAX_UPLOAD_BYTE
 });
 
 // ---------------------------------------------------------------- downloads
-app.get('/files/:id/:name', (c) => {
+app.get('/files/:id/:name', async (c) => {
   // Uploaded files remain usable to signed-in demo visitors, but capability URLs must not expose them anonymously.
   if (isDemoMode() && !userForToken(parseCookies(c.req.header('cookie')).lit_session)) return c.text(DEMO_MESSAGE, 403);
   const row = fileRow(c.req.param('id'));
-  if (!row || !existsSync(row.path)) return c.text('Not found', 404);
+  if (!row || (!nativeScope() && !existsSync(row.path))) return c.text('Not found', 404);
   if (isDemoMode()) {
     // demo visitors only reach files of their own workspace (or their own uploads)
     const viewer = userForToken(parseCookies(c.req.header('cookie')).lit_session);
@@ -198,9 +200,10 @@ app.get('/files/:id/:name', (c) => {
     const userId = userForToken(parseCookies(c.req.header('cookie')).lit_session);
     if (!userId || userId !== row.user_id) return c.text('Not found', 404);
   }
-  const stream = Readable.toWeb(createReadStream(row.path)) as ReadableStream;
+  const stream = nativeScope() ? await nativeFileBody(row.id) : Readable.toWeb(createReadStream(row.path)) as ReadableStream;
+  if (!stream) return c.text('Not found', 404);
   return new Response(stream, {
-    headers: { ...fileHeaders(row, c.req.query('download') === '1'), 'Content-Length': String(statSync(row.path).size) },
+    headers: { ...fileHeaders(row, c.req.query('download') === '1'), 'Content-Length': String(nativeScope() ? row.size : statSync(row.path).size) },
   });
 });
 
@@ -223,6 +226,7 @@ function appCsp(): string {
 }
 
 app.get('*', (c) => {
+  if (nativeScope()) return c.text('Not found', 404);
   if (!existsSync(WEB_DIST)) return c.text('Web app not built. Run `pnpm build` or use `pnpm dev`.', 404);
   const url = new URL(c.req.url);
   let pathname = '/';
@@ -242,5 +246,5 @@ app.get('*', (c) => {
     const embed = pathname.startsWith('/public/') && url.searchParams.get('embed') === '1';
     headers['Content-Security-Policy'] = embed ? "object-src 'none'; frame-ancestors *" : appCsp();
   }
-  return new Response(body, { headers });
+  return new Response(Uint8Array.from(body), { headers });
 });

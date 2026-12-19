@@ -12,6 +12,7 @@
 // Jobs live in SQLite (`scheduled_jobs`), so a restart picks up overdue jobs on the first tick. A failing handler is
 // retried with backoff (max 5 attempts); unknown kinds are kept until a handler is registered.
 import { db } from './db.ts';
+import { nativeScope } from '../../../cloudflare/runtime.ts';
 
 export interface Job {
   key: string;
@@ -105,14 +106,22 @@ export function runDueJobs(now = Date.now(), limit = 200): Promise<number> {
       const fn = handlers.get(job.kind);
       if (!fn) continue; // keep until a handler exists (module not loaded yet)
       // claim: only the row we read (a re-schedule in between keeps the newer job)
-      if (Number(q.claim.run(job.key, job.runAt).changes ?? 0) === 0) continue;
+      const native = nativeScope();
+      const lease = Date.now() + 5 * 60_000;
+      const claimed = native
+        ? db.prepare('UPDATE scheduled_jobs SET run_at=? WHERE key=? AND run_at=?').run(lease, job.key, job.runAt)
+        : q.claim.run(job.key, job.runAt);
+      if (Number(claimed.changes ?? 0) === 0) continue;
       try {
         await fn(job.payload, job);
+        if (native) q.claim.run(job.key, lease);
         ran++;
       } catch (e) {
         const attempts = job.attempts + 1;
         console.error(`[scheduler] ${job.kind} ${job.key} failed (attempt ${attempts})`, e);
-        if (attempts < MAX_ATTEMPTS && !getJob(job.key)) {
+        const current = getJob(job.key);
+        if (native && current?.runAt === lease) q.claim.run(job.key, lease);
+        if (attempts < MAX_ATTEMPTS && (!current || (native && current.runAt === lease))) {
           // back off 1, 4, 9, 16 minutes
           const at = Date.now() + attempts * attempts * 60_000;
           q.upsert.run(job.key, job.kind, at, JSON.stringify(job.payload ?? null), job.createdTime);
@@ -157,6 +166,7 @@ function arm(at: number) {
 
 /** A job was scheduled: wake up earlier if it is due before the current timer. */
 function kick(runAt: number) {
+  if (nativeScope()) { nativeScope()!.schedule(); return; }
   if (started && runAt < nextAt) arm(runAt);
 }
 
