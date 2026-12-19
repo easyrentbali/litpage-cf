@@ -37,7 +37,7 @@ export class LitpageInstallation extends DurableObject<Env> {
       process.env.NC_SCHEDULER='0';process.env.NC_TRUST_PROXY='0';
       mkdirSync('/tmp/litpage/files',{recursive:true});
       installFileStaging(this.ctx.storage.sql);
-      this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS _cf_file_deletes(id TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS _cf_ws_sessions(id TEXT PRIMARY KEY,subscription TEXT,presence TEXT)');
+      this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS _litpage_cf_file_deletes(id TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS _litpage_cf_ws_sessions(id TEXT PRIMARY KEY,subscription TEXT,presence TEXT)');
       return import('../apps/server/src/app');
     })().catch(e=>{this.ready=undefined;throw e;});
     return this.ready;
@@ -88,7 +88,7 @@ export class LitpageInstallation extends DurableObject<Env> {
       const handlers:Record<string,Function>={};
       const shim={get readyState(){return socket.readyState;},send:(data:string)=>{if(userForToken(saved.token)===saved.userId)socket.send(data);else socket.close(1008,'Session expired');},close:()=>socket.close(1000,'Session ended'),on:(name:string,fn:Function)=>{handlers[name]=fn;}};
       realtime.onConnection(shim as any,saved.userId,{url:saved.url} as any);this.sockets.set(socket,handlers);
-      const state=this.ctx.storage.sql.exec('SELECT subscription,presence FROM _cf_ws_sessions WHERE id=?',saved.id).toArray()[0];
+      const state=this.ctx.storage.sql.exec('SELECT subscription,presence FROM _litpage_cf_ws_sessions WHERE id=?',saved.id).toArray()[0];
       if(state?.subscription) handlers.message?.(state.subscription);
       if(state?.presence) handlers.message?.(state.presence);
     }
@@ -104,14 +104,14 @@ export class LitpageInstallation extends DurableObject<Env> {
       this.sockets.get(socket)?.message?.(message);
       if(parsed.type==='subscribe'||parsed.type==='presence') {
         const column=parsed.type==='subscribe'?'subscription':'presence';
-        this.ctx.storage.sql.exec(`INSERT INTO _cf_ws_sessions(id,${column}) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET ${column}=excluded.${column}`,saved.id,message);
+        this.ctx.storage.sql.exec(`INSERT INTO _litpage_cf_ws_sessions(id,${column}) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET ${column}=excluded.${column}`,saved.id,message);
       }
     });
   }
   override async webSocketClose(socket:WebSocket,_code:number,_reason:string,_wasClean:boolean) {
     return nativeScopes.run(this.scope(),async()=>{
       await this.app();await this.connectSockets();this.sockets.get(socket)?.close?.();this.sockets.delete(socket);
-      const saved=socket.deserializeAttachment() as any;if(saved)this.ctx.storage.sql.exec('DELETE FROM _cf_ws_sessions WHERE id=?',saved.id);
+      const saved=socket.deserializeAttachment() as any;if(saved)this.ctx.storage.sql.exec('DELETE FROM _litpage_cf_ws_sessions WHERE id=?',saved.id);
       try{socket.close();}catch{}
     });
   }

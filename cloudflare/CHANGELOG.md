@@ -12,3 +12,7 @@
 - Patch inherited Hono, Node adapter, ws and sanitizer advisories; production audit clean.
 - Add resumable snapshot/import scripts, independent table and streamed attachment reconciliation, native scheduler lease tests and 95.58% line coverage for storage adapters.
 - Revalidate sessions on live-update sends as well as incoming events.
+
+## 0.1.2 — 2026-12-19
+
+- Use application-owned `_litpage_cf_` SQL names; Cloudflare reserves `_cf_` for its internal storage. No source data replay or schema replacement.
