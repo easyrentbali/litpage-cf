@@ -34,3 +34,7 @@
 ## 0.1.6 — 2026-12-19
 
 - Reconcile uncertain R2 publications by exact checksum/byte readback before further admission; fail closed on occupied mismatched keys. Preserve older pending files across the metadata upgrade.
+
+## 0.1.7 — 2026-12-19
+
+- Verify timestamp-free collection/view fixture ownership using the exact creation transaction, matching upstream metadata semantics. Retain strict creator, lineage, operation and file allowlists; cancel only owned export-expiry jobs during cleanup.

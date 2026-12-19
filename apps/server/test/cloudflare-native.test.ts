@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
 import { DatabaseSync } from '../../../cloudflare/sqlite.ts';
-import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, nativeFileBody, portableFileUrls, type NativeScope } from '../../../cloudflare/runtime.ts';
+import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, nativeFileBody, portableFileUrls, fixtureCreationMatches, type NativeScope } from '../../../cloudflare/runtime.ts';
 function fixture() {
  const db=new NodeDb(':memory:');
  const sql={exec(query:string,...args:any[]) {
@@ -96,4 +96,12 @@ it('upgrades pending metadata without discarding an older acknowledged file',asy
 });
 it('publishes and reads an empty file without inventing a chunk',async()=>{
  const f=fixture();f.run(()=>stageNativeFile('empty',Buffer.alloc(0)));await f.run(()=>publishNativeFiles());expect(f.objects.get('files/empty')!.length).toBe(0);await f.run(()=>cacheNativeFile('empty',0));
+});
+
+it('accepts timestamp-free collection/view fixtures only with exact creation-transaction provenance',()=>{
+ expect(fixtureCreationMatches('collection',{created_by_id:'owner',applied_tx_ids:['operation']},123,'owner','operation')).toBe(true);
+ expect(fixtureCreationMatches('collection_view',{created_by_id:'owner',applied_tx_ids:['operation']},123,'owner','operation')).toBe(true);
+ for(const record of [{created_by_id:'owner',applied_tx_ids:['other']},{created_by_id:'other',applied_tx_ids:['operation']},{created_by_id:'owner',created_time:999,applied_tx_ids:['operation']}])expect(fixtureCreationMatches('collection',record,123,'owner','operation')).toBe(false);
+ expect(fixtureCreationMatches('block',{created_by_id:'owner',applied_tx_ids:['operation']},123,'owner','operation')).toBe(false);
+ expect(fixtureCreationMatches('block',{created_by_id:'owner',created_time:123},123,'owner','operation')).toBe(true);
 });

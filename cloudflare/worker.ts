@@ -1,7 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 import { DurableObject } from 'cloudflare:workers';
 import { mkdirSync } from 'node:fs';
-import { nativeScopes, installFileStaging, publishNativeFiles, type NativeScope } from './runtime';
+import { nativeScopes, installFileStaging, publishNativeFiles, fixtureCreationMatches, type NativeScope } from './runtime';
 interface Env {
   INSTALLATION: DurableObjectNamespace<LitpageInstallation>;
   UPLOADS: R2Bucket; ASSETS: Fetcher;
@@ -141,7 +141,7 @@ export class LitpageInstallation extends DurableObject<Env> {
         const row=sql.exec('SELECT data FROM records WHERE tbl=? AND id=?',item.table,item.id).toArray()[0];
         if(!row)continue;
         const value=JSON.parse(String(row.data));
-        if(value.created_time!==created||value.created_by_id!==owner||(item.id!==root&&!ids.has(value.parent_id)))throw Error('Fixture ownership mismatch');
+        if(!fixtureCreationMatches(item.table,value,created,owner,operation)||(item.id!==root&&!ids.has(value.parent_id)))throw Error('Fixture ownership mismatch');
       }
       for(const id of files) {
         const row=sql.exec('SELECT user_id,created_time,name FROM files WHERE id=?',id).toArray()[0];
@@ -150,7 +150,7 @@ export class LitpageInstallation extends DurableObject<Env> {
       const {deleteNativeFile}=await import('./runtime');
       await this.ctx.storage.transaction(async txn=>{
         for(const item of records){sql.exec('DELETE FROM records WHERE tbl=? AND id=?',item.table,item.id);if(item.table==='block')sql.exec('DELETE FROM search_index WHERE block_id=?',item.id);}
-        for(const id of files){deleteNativeFile(id);sql.exec('DELETE FROM files WHERE id=?',id);}
+        for(const id of files){deleteNativeFile(id);sql.exec('DELETE FROM files WHERE id=?',id);sql.exec('DELETE FROM scheduled_jobs WHERE key=?','export-expire:'+id);}
         await txn.put('fixture-cleaned:'+operation,true);
       });
       return Response.json({removedRecords:records.length,removedFiles:files.length});

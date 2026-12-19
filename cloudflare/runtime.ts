@@ -133,3 +133,11 @@ export function portableFileUrls<T>(value: T): T {
   };
   return walk(value);
 }
+
+/** Upstream collection/view creation omits timestamps; its server transaction ID
+ * is the immutable provenance check for those records, alongside owner/lineage. */
+export function fixtureCreationMatches(table:string,record:any,created:number,owner:string,operation:string) {
+  if(record.created_by_id!==owner)return false;
+  if(record.created_time===created)return true;
+  return ['collection','collection_view'].includes(table)&&record.created_time===undefined&&Array.isArray(record.applied_tx_ids)&&record.applied_tx_ids.includes(operation);
+}
