@@ -5,7 +5,10 @@ export class DatabaseSync {
   constructor(_path: string) {}
   exec(sql: string) {
     const clean = sql.replace(/PRAGMA\s+(journal_mode|synchronous)\s*=\s*\w+\s*;?/gi, '');
-    if (clean.trim()) requiredScope().storage.sql.exec(clean);
+    if (clean.trim()) {
+      try { requiredScope().storage.sql.exec(clean); }
+      catch (error) { console.error('Native SQL schema error', clean.replace(/'[^']*'/g, "'?'").slice(0,160)); throw error; }
+    }
   }
   prepare(sql: string) {
     const execute = (args: any[]) => requiredScope().storage.sql.exec(sql, ...args.map(x => Buffer.isBuffer(x) ? Uint8Array.from(x).buffer : x));

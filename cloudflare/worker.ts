@@ -47,7 +47,7 @@ export class LitpageInstallation extends DurableObject<Env> {
       const started=performance.now();
       try {
         const path=new URL(request.url).pathname;
-        if (path.startsWith('/__control/')) return this.control(request);
+        if (path.startsWith('/__control/')) return await this.control(request);
         if (!await this.ctx.storage.get('active')) return Response.json({message:'Litpage data migration in progress'},{status:503});
         const {app, originAllowed}=await this.app();
         if (path==='/ws') {
