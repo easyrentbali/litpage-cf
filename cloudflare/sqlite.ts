@@ -7,7 +7,7 @@ export class DatabaseSync {
     const clean = sql.replace(/PRAGMA\s+(journal_mode|synchronous)\s*=\s*\w+\s*;?/gi, '');
     if (clean.trim()) {
       try { requiredScope().storage.sql.exec(clean); }
-      catch (error) { console.error('Native SQL schema error', clean.replace(/'[^']*'/g, "'?'").slice(0,160)); throw error; }
+      catch (error) { if (!(error instanceof Error) || !/duplicate column name|already exists/i.test(error.message)) console.error('Native SQL schema error', clean.replace(/'[^']*'/g, "'?'").slice(0,160)); throw error; }
     }
   }
   prepare(sql: string) {

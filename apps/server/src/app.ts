@@ -21,7 +21,7 @@ import { registerAiRoutes } from './aiStream.ts';
 import { registerMailRoutes } from './mail.ts';
 import { registerPublicApi } from './publicApi/routes.ts';
 import { cleanFileName, cleanMime, fileHeaders, fileRow, storeFile } from './content/files.ts';
-import { nativeScope, nativeFileBody } from '../../../cloudflare/runtime.ts';
+import { nativeScope, nativeFileBody, portableFileUrls } from '../../../cloudflare/runtime.ts';
 import { hit } from './ratelimit.ts';
 import { audit } from './audit.ts';
 import { pageIdOf } from './search.ts';
@@ -41,7 +41,7 @@ realtime.setRoleResolver((table, rec, userId) => recordRole(table, rec, userId))
 realtime.setAccess({
   page: (pageId, userId) => blockRole(pageId, userId) !== 'none',
   space: (spaceId, userId) => isSpaceMember(getRecord<SpaceRecord>('space', spaceId), userId),
-  view: (table, rec, userId) => (table === 'lit_user' ? new UserVisibility(userId).user(rec) : redactDatabaseRecord(table, rec, userId)),
+  view: (table, rec, userId) => portableFileUrls(table === 'lit_user' ? new UserVisibility(userId).user(rec) : redactDatabaseRecord(table, rec, userId)),
 });
 
 const MAX_JSON_BYTES = 20 * 1024 * 1024;
@@ -136,7 +136,7 @@ app.post('/api/rpc/:name', bodyLimit({ maxSize: MAX_JSON_BYTES, onError: tooLarg
       origin: c.req.header('origin')?.slice(0, 300) ?? undefined,
     }, body);
     for (const ck of cookies) c.header('Set-Cookie', ck, { append: true });
-    return c.json(result ?? {});
+    return c.json(portableFileUrls(result ?? {}));
   } catch (e: any) {
     const st = typeof e?.status === 'number' && e.status >= 400 && e.status < 600 ? e.status : 500;
     const status = e instanceof ApiError ? e.status : st;

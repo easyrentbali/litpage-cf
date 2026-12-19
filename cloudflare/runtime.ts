@@ -89,3 +89,24 @@ export async function publishNativeFiles() {
     await s.bucket.delete('files/' + f.id); s.storage.sql.exec('DELETE FROM _litpage_cf_file_deletes WHERE id=?', f.id);
   }
 }
+
+/** Make migrated managed-file links portable without rewriting canonical records. */
+export function portableFileUrls<T>(value: T): T {
+  const origins=(process.env.NC_MIGRATED_FILE_ORIGINS??'').split(',').map((s:string)=>s.trim()).filter(Boolean);
+  if(!nativeScope()||!origins.length)return value;
+  const walk=(x:any):any=>{
+    if(typeof x==='string') {
+      const origin=origins.find((o:string)=>x.startsWith(o+'/files/'));
+      if(!origin)return x;
+      const relative=x.slice(origin.length);
+      return /^\/files\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/|$)/i.test(relative)?relative:x;
+    }
+    if(Array.isArray(x)){const out=x.map(walk);return out.some((v,i)=>v!==x[i])?out:x;}
+    if(x&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype){
+      const out=Object.fromEntries(Object.entries(x).map(([k,v])=>[k,walk(v)]));
+      return Object.keys(x).some(k=>out[k]!==x[k])?out:x;
+    }
+    return x;
+  };
+  return walk(value);
+}

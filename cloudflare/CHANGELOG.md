@@ -19,4 +19,9 @@
 
 ## 0.1.3 — 2026-12-19
 
-- Resolve all 40 upstream RPC modules at build time, preserving sorted load order and recording hashes. Workers no longer depends on discovering source files in a runtime filesystem.
+- Resolve all 39 upstream RPC modules at build time, preserving sorted load order and recording hashes. Workers no longer depends on discovering source files in a runtime filesystem.
+
+## 0.1.4 — 2026-12-19
+
+- Serve migrated managed-file links from the new host while keeping source records byte-identical. Preserve unrelated external links and private file authorization.
+- Quiet expected duplicate-column guards while retaining unexpected native schema diagnostics.

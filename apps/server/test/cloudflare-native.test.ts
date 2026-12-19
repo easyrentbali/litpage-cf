@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
 import { DatabaseSync } from '../../../cloudflare/sqlite.ts';
-import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, type NativeScope } from '../../../cloudflare/runtime.ts';
+import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, portableFileUrls, type NativeScope } from '../../../cloudflare/runtime.ts';
 function fixture() {
  const db=new NodeDb(':memory:');
  const sql={exec(query:string,...args:any[]) {
@@ -55,4 +55,16 @@ it('detects corrupt or missing remote file content before a parser sees it',asyn
 it('supports all/iteration/blob bindings and refuses SQL without an owning object',()=>{
  const f=fixture(),driver=new DatabaseSync('/unused');expect(()=>driver.prepare('SELECT 1').get()).toThrow('context missing');
  f.run(()=>{driver.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;');driver.exec('CREATE TABLE blobs(b BLOB)');driver.prepare('INSERT INTO blobs VALUES(?)').run(Buffer.from('x'));expect(driver.prepare('SELECT * FROM blobs').all()).toHaveLength(1);expect([...driver.prepare('SELECT * FROM blobs').iterate()]).toHaveLength(1);driver.close();});
+});
+
+it('serves migrated file links on the new host without changing stored records or unrelated links',()=>{
+ const f=fixture(),previous=process.env.NC_MIGRATED_FILE_ORIGINS;process.env.NC_MIGRATED_FILE_ORIGINS='https://old.example';
+ const file='/files/12345678-1234-1234-1234-123456789abc/test.png';
+ const input={nested:[{source:'https://old.example'+file}],external:'https://other.example'+file,lookalike:'https://old.example.evil'+file,page:'https://old.example/page',invalid:'https://old.example/files/not-an-id/x',empty:{},scalar:42,nullable:null};
+ try{const out=f.run(()=>portableFileUrls(input));expect(out.nested[0].source).toBe(file);expect(input.nested[0].source).toContain('https://old.example');expect(out.external).toBe(input.external);expect(out.lookalike).toBe(input.lookalike);expect(out.page).toBe(input.page);expect(out.invalid).toBe(input.invalid);expect(out.empty).toBe(input.empty);expect(out.scalar).toBe(42);expect(out.nullable).toBeNull();expect(portableFileUrls(input)).toBe(input);}finally{if(previous===undefined)delete process.env.NC_MIGRATED_FILE_ORIGINS;else process.env.NC_MIGRATED_FILE_ORIGINS=previous;}
+});
+
+it('preserves upstream schema guard exceptions while reporting unexpected SQL failures',()=>{
+ const f=fixture(),driver=new DatabaseSync('/unused');
+ f.run(()=>{driver.exec('CREATE TABLE guarded(value TEXT)');expect(()=>driver.exec('ALTER TABLE guarded ADD COLUMN value TEXT')).toThrow(/duplicate column/);expect(()=>driver.exec('INVALID SCHEMA SQL')).toThrow();});
 });
