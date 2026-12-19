@@ -30,7 +30,7 @@ function settings() {
   if (issuer.protocol !== 'https:' || origin.protocol !== 'https:' || issuer.username || issuer.password || origin.username || origin.password) throw new SsoError('Invalid SSO configuration');
   return { issuer, origin: origin.origin, clientId: e.NC_SSO_CLIENT_ID, secret: e.NC_SSO_CLIENT_SECRET, spaceId: e.NC_SSO_SPACE_ID,
     groupClaim: e.NC_SSO_GROUP_CLAIM ?? 'litpage_groups', allowed: e.NC_SSO_ALLOWED_GROUP ?? 'litpage-internal-users', admin: e.NC_SSO_ADMIN_GROUP ?? 'authentik Admins',
-    ownerUuid: e.NC_SSO_OWNER_UUID, ownerSubject: e.NC_SSO_OWNER_SUBJECT, ownerHome: safeReturn(e.NC_SSO_OWNER_HOME), ownerId: e.NC_SSO_OWNER_USER_ID };
+    ownerUuid: e.NC_SSO_OWNER_UUID, ownerSubject: e.NC_SSO_OWNER_SUBJECT, ownerHome: safeReturn(e.NC_SSO_OWNER_HOME), ownerPreviousUserId: e.NC_SSO_OWNER_PREVIOUS_USER_ID, ownerId: e.NC_SSO_OWNER_USER_ID };
 }
 export function installSsoTables() {
   db.exec(`CREATE TABLE IF NOT EXISTS lit_sso_flows (
@@ -73,13 +73,21 @@ export function profile(info: Record<string, unknown>, s: {groupClaim: string; a
   return { sub: info.sub, email: info.email.toLowerCase(), name: typeof info.name === 'string' ? info.name.slice(0, 200) : '', groups: groups.filter((x): x is string => typeof x === 'string'), uuid: typeof info.litpage_user_uuid === 'string' ? info.litpage_user_uuid : undefined };
 }
 /** All account/membership/link mutations commit together. Existing accounts are never linked by email. */
-export function resolveIdentity(p: Profile, s: {issuer: URL; spaceId: string; admin: string; ownerUuid?: string; ownerSubject?: string; ownerId?: string}, linkUser?: string): string {
+export function resolveIdentity(p: Profile, s: {issuer: URL; spaceId: string; admin: string; ownerUuid?: string; ownerSubject?: string; ownerPreviousUserId?: string; ownerId?: string}, linkUser?: string): string {
   return tx(() => {
     const issuer = s.issuer.href;
     const space = getRecord<any>('space', s.spaceId);
     if (!space || space.alive === false) throw new SsoError('denied');
-    const existing = db.prepare('SELECT user_id, managed FROM lit_sso_identities WHERE issuer=? AND subject=?').get(issuer, p.sub) as {user_id: string; managed: number} | undefined;
+    let existing = db.prepare('SELECT user_id, managed FROM lit_sso_identities WHERE issuer=? AND subject=?').get(issuer, p.sub) as {user_id: string; managed: number} | undefined;
     const ownerId = s.ownerUuid && p.uuid === s.ownerUuid && s.ownerSubject === p.sub ? s.ownerId : undefined;
+    // Reconcile only the explicitly recorded empty account from this SSO rollout.
+    if (ownerId && existing?.managed === 1 && existing.user_id === s.ownerPreviousUserId && (!linkUser || linkUser === ownerId)) {
+      if (!space.permissions?.some((x: any) => x.user_id === ownerId && x.role === 'owner')) throw new SsoError('denied');
+      db.prepare('UPDATE lit_sso_identities SET user_id=?, managed=0 WHERE issuer=? AND subject=? AND user_id=? AND managed=1').run(ownerId, issuer, p.sub, s.ownerPreviousUserId!);
+      db.prepare('DELETE FROM sessions WHERE user_id=?').run(s.ownerPreviousUserId!);
+      saveRecord('space', {...space, permissions: space.permissions.filter((x: any) => x.user_id !== s.ownerPreviousUserId)});
+      existing = {user_id: ownerId, managed: 0};
+    }
     if (existing && (linkUser && existing.user_id !== linkUser || ownerId && existing.user_id !== ownerId)) throw new SsoError('denied');
     if (linkUser && ownerId && linkUser !== ownerId) throw new SsoError('denied');
     let userId = existing?.user_id ?? ownerId ?? linkUser;

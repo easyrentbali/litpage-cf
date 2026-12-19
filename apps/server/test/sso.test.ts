@@ -165,3 +165,11 @@ it('denies missing/deleted workspace and repairs default-team membership for a n
  const space=db.getRecord<any>('space','space')!;seed.saveRecord('space',{...space,default_team_ids:['team']});seed.saveRecord('team',{id:'team',membership:[]});
  const uid=sso.resolveIdentity(person(),config);expect(db.getRecord<any>('team','team')!.membership[0].user_id).toBe(uid);
 });
+
+it('reconciles only an explicitly pinned newly provisioned rollout account to the existing owner',()=>{
+ const p={...person('owner-sub'),uuid:'owner-uuid'};
+ const previous=sso.resolveIdentity(p,{...config,ownerSubject:'wrong'});
+ expect(()=>sso.resolveIdentity(p,config)).toThrow('denied');
+ expect(sso.resolveIdentity(p,{...config,ownerPreviousUserId:previous})).toBe('owner');
+ expect(db.getRecord('lit_user',previous)).toBeTruthy();
+});

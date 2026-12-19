@@ -1,3 +1,7 @@
+# 0.2.1 — 2026-12-20
+
+- Pin the actual UUID-format OIDC subject and reconcile only the recorded rollout account to the original owner.
+
 # 0.2.0 — 2026-12-20
 
 - Add Authentik OIDC SSO with standard token validation, PKCE, expiring single-use flows, and explicit existing-account linking.
