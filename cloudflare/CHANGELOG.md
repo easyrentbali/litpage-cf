@@ -1,3 +1,7 @@
+# 0.2.2 — 2026-12-20
+
+- Reject deleted local profiles on subsequent SSO sign-in. Add reusable serial hosted identity-policy and data-isolation checks.
+
 # 0.2.1 — 2026-12-20
 
 - Pin the actual UUID-format OIDC subject and reconcile only the recorded rollout account to the original owner.
