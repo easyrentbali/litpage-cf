@@ -12,7 +12,7 @@ export function nativeScope() { return nativeScopes.getStore(); }
 export function requiredScope() { const s = nativeScope(); if (!s) throw Error('Native storage context missing'); return s; }
 const CHUNK = 256 * 1024;
 export function installFileStaging(sql: any) {
-  sql.exec('CREATE TABLE IF NOT EXISTS _litpage_cf_file_chunks(id TEXT NOT NULL,n INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(id,n)); CREATE TABLE IF NOT EXISTS _litpage_cf_file_pending(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL);');
+  sql.exec('CREATE TABLE IF NOT EXISTS _litpage_cf_file_chunks(id TEXT NOT NULL,n INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(id,n)); CREATE TABLE IF NOT EXISTS _litpage_cf_file_pending(id TEXT PRIMARY KEY,bytes INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS _litpage_cf_file_readers(id TEXT NOT NULL,reader TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS _litpage_cf_file_readers_id ON _litpage_cf_file_readers(id,expires);');
 }
 export function stageNativeFile(id: string, data: Buffer) {
   const s = requiredScope();
@@ -27,12 +27,15 @@ export async function nativeFileBody(id: string): Promise<any | null> {
   const s = requiredScope();
   const pending = s.storage.sql.exec('SELECT bytes FROM _litpage_cf_file_pending WHERE id=?', id).toArray()[0];
   if (pending) {
-    const storage = s.storage;
+    const storage = s.storage, reader=crypto.randomUUID();
+    storage.sql.exec('INSERT INTO _litpage_cf_file_readers VALUES(?,?,?)',id,reader,Date.now()+300000);
+    const finish=()=>{storage.sql.exec('DELETE FROM _litpage_cf_file_readers WHERE reader=?',reader);collectNativeChunks(storage.sql);};
     let n = 0;
     const stream = new ReadableStream({ pull(controller) {
+      storage.sql.exec('UPDATE _litpage_cf_file_readers SET expires=? WHERE reader=?',Date.now()+300000,reader);
       const chunk = storage.sql.exec('SELECT data FROM _litpage_cf_file_chunks WHERE id=? AND n=?', id, n++).toArray()[0];
-      if (chunk) controller.enqueue(new Uint8Array(chunk.data)); else controller.close();
-    } });
+      if (chunk) controller.enqueue(new Uint8Array(chunk.data)); else {finish();controller.close();}
+    },cancel(){finish();} });
     const Fixed = (globalThis as any).FixedLengthStream;
     if (!Fixed) return stream;
     const fixed = new Fixed(pending.bytes);
@@ -72,8 +75,13 @@ export function deleteNativeFile(id: string) {
   });
   s.schedule();
 }
+export function collectNativeChunks(sql:any) {
+  sql.exec('DELETE FROM _litpage_cf_file_readers WHERE expires<?',Date.now());
+  sql.exec('DELETE FROM _litpage_cf_file_chunks WHERE id NOT IN (SELECT id FROM _litpage_cf_file_pending) AND id NOT IN (SELECT id FROM _litpage_cf_file_readers)');
+}
 export async function publishNativeFiles() {
   const s = requiredScope();
+  collectNativeChunks(s.storage.sql);
   const files = s.storage.sql.exec('SELECT id,bytes FROM _litpage_cf_file_pending LIMIT 4').toArray();
   for (const f of files) {
     const body = await nativeFileBody(f.id);
@@ -81,8 +89,8 @@ export async function publishNativeFiles() {
     const head = await s.bucket.head('files/' + f.id);
     if (!head || head.size !== f.bytes) throw Error('R2 file publication readback mismatch');
     s.storage.transactionSync(() => {
-      s.storage.sql.exec('DELETE FROM _litpage_cf_file_chunks WHERE id=?', f.id);
       s.storage.sql.exec('DELETE FROM _litpage_cf_file_pending WHERE id=?', f.id);
+      collectNativeChunks(s.storage.sql);
     });
   }
   for (const f of s.storage.sql.exec('SELECT id FROM _litpage_cf_file_deletes LIMIT 16').toArray()) {

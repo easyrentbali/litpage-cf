@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
 import { DatabaseSync } from '../../../cloudflare/sqlite.ts';
-import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, portableFileUrls, type NativeScope } from '../../../cloudflare/runtime.ts';
+import { nativeScopes, installFileStaging, stageNativeFile, readNativeFile, publishNativeFiles, cacheNativeFile, deleteNativeFile, nativeFileBody, portableFileUrls, type NativeScope } from '../../../cloudflare/runtime.ts';
 function fixture() {
  const db=new NodeDb(':memory:');
  const sql={exec(query:string,...args:any[]) {
@@ -67,4 +67,12 @@ it('serves migrated file links on the new host without changing stored records o
 it('preserves upstream schema guard exceptions while reporting unexpected SQL failures',()=>{
  const f=fixture(),driver=new DatabaseSync('/unused');
  f.run(()=>{driver.exec('CREATE TABLE guarded(value TEXT)');expect(()=>driver.exec('ALTER TABLE guarded ADD COLUMN value TEXT')).toThrow(/duplicate column/);expect(()=>driver.exec('INVALID SCHEMA SQL')).toThrow();});
+});
+
+it('does not truncate an active staged download when publication finishes concurrently',async()=>{
+ const f=fixture(),bytes=Buffer.alloc(900000,9);f.run(()=>stageNativeFile('concurrent',bytes));
+ const stream=await f.run(()=>nativeFileBody('concurrent')),reader=stream.getReader();const chunks:Uint8Array[]=[];
+ const first=await reader.read();chunks.push(first.value);await f.run(()=>publishNativeFiles());
+ while(true){const next=await reader.read();if(next.done)break;chunks.push(next.value);}
+ expect(Buffer.concat(chunks).equals(bytes)).toBe(true);f.run(()=>expect(f.scope.storage.sql.exec('SELECT * FROM _litpage_cf_file_chunks').toArray()).toHaveLength(0));
 });

@@ -25,3 +25,8 @@
 
 - Serve migrated managed-file links from the new host while keeping source records byte-identical. Preserve unrelated external links and private file authorization.
 - Quiet expected duplicate-column guards while retaining unexpected native schema diagnostics.
+
+## 0.1.5 — 2026-12-19
+
+- Protect staged downloads from concurrent publication cleanup using durable reader leases. Add a concurrency regression.
+- Register the requested dedicated domain and enable native persisted job alarms. Add reusable authenticated hosted/TesterArmy cases and guarded synthetic fixture cleanup.

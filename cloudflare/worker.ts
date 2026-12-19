@@ -119,7 +119,42 @@ export class LitpageInstallation extends DurableObject<Env> {
   private async control(request: Request): Promise<Response> {
     if (!authorized(request,this.env)) return new Response('Unauthorized',{status:401});
     const path=new URL(request.url).pathname.slice('/__control/'.length),sql=this.ctx.storage.sql;
-    if (path==='status') return Response.json({source:this.env.SOURCE,active:!!await this.ctx.storage.get('active'),manifest:await this.ctx.storage.get('manifestHash'),parts:await this.ctx.storage.get('importParts'),activation:this.activation});
+    if (path==='status') {
+      let files:any={pending:null,deletes:null,chunks:null};
+      try{files={pending:sql.exec('SELECT COUNT(*) AS n FROM _litpage_cf_file_pending').one().n,deletes:sql.exec('SELECT COUNT(*) AS n FROM _litpage_cf_file_deletes').one().n,chunks:sql.exec('SELECT COUNT(*) AS n FROM _litpage_cf_file_chunks').one().n};}catch{}
+      return Response.json({source:this.env.SOURCE,active:!!await this.ctx.storage.get('active'),manifest:await this.ctx.storage.get('manifestHash'),parts:await this.ctx.storage.get('importParts'),activation:this.activation,files,jobsEnabled:this.env.ENABLE_JOBS==='1',nextAlarm:await this.ctx.storage.getAlarm()});
+    }
+    if(path==='fixture-cleanup'&&request.method==='POST') {
+      const body=await request.json() as any;
+      const {root,operation,records,files}=body;
+      if(!Array.isArray(records)||records.length>100||!Array.isArray(files)||files.length>20||!/^[-a-f0-9]{36}$/.test(operation)) return new Response('Invalid fixture scope',{status:400});
+      if(await this.ctx.storage.get('fixture-cleaned:'+operation))return Response.json({replayed:true});
+      await this.app();
+      const head=sql.exec("SELECT data FROM records WHERE tbl='block' AND id=?",root).toArray()[0];
+      if(!head||!sql.exec('SELECT id FROM applied_tx WHERE id=?',operation).toArray().length)throw Error('Fixture identity missing');
+      const page=JSON.parse(String(head.data)),created=page.created_time,owner=page.created_by_id;
+      const title=JSON.stringify(page.properties?.title??[]);
+      if(!title.includes('Cloudflare acceptance '+operation.slice(0,8)))throw Error('Fixture title guard failed');
+      const ids=new Set(records.map((x:any)=>x.id));if(!ids.has(root))throw Error('Fixture root missing');
+      for(const item of records) {
+        if(!['block','collection','collection_view'].includes(item.table)||typeof item.id!=='string')throw Error('Unexpected fixture record');
+        const row=sql.exec('SELECT data FROM records WHERE tbl=? AND id=?',item.table,item.id).toArray()[0];
+        if(!row)continue;
+        const value=JSON.parse(String(row.data));
+        if(value.created_time!==created||value.created_by_id!==owner||(item.id!==root&&!ids.has(value.parent_id)))throw Error('Fixture ownership mismatch');
+      }
+      for(const id of files) {
+        const row=sql.exec('SELECT user_id,created_time,name FROM files WHERE id=?',id).toArray()[0];
+        if(row&&(row.user_id!==owner||Number(row.created_time)<created||(!String(row.name).includes('Cloudflare')&&!String(row.name).startsWith('cf-native-'))))throw Error('Fixture file ownership mismatch');
+      }
+      const {deleteNativeFile}=await import('./runtime');
+      await this.ctx.storage.transaction(async txn=>{
+        for(const item of records){sql.exec('DELETE FROM records WHERE tbl=? AND id=?',item.table,item.id);if(item.table==='block')sql.exec('DELETE FROM search_index WHERE block_id=?',item.id);}
+        for(const id of files){deleteNativeFile(id);sql.exec('DELETE FROM files WHERE id=?',id);}
+        await txn.put('fixture-cleaned:'+operation,true);
+      });
+      return Response.json({removedRecords:records.length,removedFiles:files.length});
+    }
     if(path==='restart'&&request.method==='POST') {this.ctx.abort('Authorized recovery qualification');return new Response('Restarting');}
     if(path==='flush'&&request.method==='POST') {await this.flush();return Response.json({flushed:true});}
     if (path==='verify'&&request.method==='POST') {

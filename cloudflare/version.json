@@ -1,0 +1,6 @@
+{
+  "version": "0.1.5",
+  "date": "2026-12-19",
+  "runtime": "Workers + SQLite Durable Object + R2",
+  "containers": false
+}
