@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/easyrentbali/litpage-cf",
+  "target": "origin/main",
+  "runtimeSource": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "workerVersion": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "permanentUrl": "https://litpage-cf.intra.easyrentbali.com",
+  "evidenceCommit": "7c2e7a1564e84642506959704b0504e9250e1233",
+  "evidencePushVerified": true,
+  "remoteReadback": "7c2e7a1564e84642506959704b0504e9250e1233",
+  "checkedAt": "2026-12-19T15:54:07.593213+00:00",
+  "notes": "Later receipt/documentation commit does not change accepted app bytes. Original parent checkout and source Litpage runtime were preserved."
+}

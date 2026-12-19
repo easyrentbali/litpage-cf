@@ -44,3 +44,5 @@ Native in-memory import/AI/export processing is bounded to 32 MiB per attachment
 - [Sanitized synthetic page screenshot](../../cloudflare/evidence/native-acceptance.png) — full_path: `/home/it03/.paseo/worktrees/1b5kynja/admiring-walrus/tmp/litpage-cf/cloudflare/evidence/native-acceptance.png`.
 
 Publication receipt is recorded in cloudflare/evidence/publication.json after remote SHA verification. Live runtime source IDs remain distinct from later evidence/documentation commits.
+
+Evidence publication `7c2e7a1564e84642506959704b0504e9250e1233` was pushed without force to `origin/main`; remote SHA readback matched. Accepted runtime remains `df703875bb43cec196c37852bd24199ee6fde2d0` / `ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6`. This final receipt changes no app bytes.
