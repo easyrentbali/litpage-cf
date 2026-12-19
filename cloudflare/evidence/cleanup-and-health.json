@@ -1,0 +1,70 @@
+{
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "version": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "fixtures": {
+    "removedRecords": 9,
+    "removedFiles": 6
+  },
+  "nativeHealth": {
+    "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+    "active": true,
+    "manifest": "4767fd703658ea97a4ddfc5d4772e53167b6f2db0b8a65f9f9c2ff27bc0b6422",
+    "parts": 42,
+    "activation": "6de6499e-2d88-4946-8791-53f93fd802c3",
+    "files": {
+      "pending": 0,
+      "deletes": 0,
+      "chunks": 0
+    },
+    "jobsEnabled": true,
+    "nextAlarm": 1797694952421
+  },
+  "browserFinalSweep": [
+    {
+      "session": "litpage-cf-accept-20261219",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-cf-accept-v2-20261219",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-cf-accept-v3-20261219",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-cf-domain-20261219",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-cf-testerarmy-20261219",
+      "active": false,
+      "survivors": []
+    },
+    {
+      "session": "litpage-cf-cleanup-20261219",
+      "active": false,
+      "survivors": []
+    }
+  ],
+  "finalUIBrowser": {
+    "session": "litpage-cf-domain-20261219",
+    "tracked": 18,
+    "survivors": []
+  },
+  "testerArmyBrowser": {
+    "session": "litpage-cf-testerarmy-20261219",
+    "tracked": 18,
+    "survivors": []
+  },
+  "normalApplicationHistoryRetained": true,
+  "sourceContainerUnchanged": {
+    "running": true,
+    "image": "sha256:54c9d834d8adf014ba15ea52864b05ee93a72e79548f11096864cfacf426d549"
+  },
+  "unrelatedProcessesPreserved": true
+}

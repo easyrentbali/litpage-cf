@@ -1,0 +1,27 @@
+{
+  "session": "01a28eb9-e0f6-7d52-b6fa-ee48939960aa",
+  "agent": "/root",
+  "parentFolder": "/home/it03/.paseo/worktrees/1b5kynja/admiring-walrus",
+  "parentSource": "f1d0939a25cd47c404edc29395a98ea76313f68a",
+  "parentTarget": "origin/admiring-walrus",
+  "ownedRepository": "https://github.com/easyrentbali/litpage-cf",
+  "ownedFolder": "/home/it03/.paseo/worktrees/1b5kynja/admiring-walrus/tmp/litpage-cf",
+  "target": "origin/main",
+  "workspace": "independent repository explicitly requested",
+  "ownedPaths": [
+    "tmp/litpage-cf/",
+    ".planning/2026-12-19-litpage-cf/"
+  ],
+  "runtime": "Workers + SQLite Durable Objects + private R2; no containers",
+  "sourcePreservation": "running Litpage remains available; no source business writes",
+  "costBudgetUSD": 2,
+  "officialBase": "e4b70e01a70f1625a84e8ea7557aa66d2ef007bf",
+  "maintainedSource": "3c51264693eec2fca59a6d2a56915185594c911a",
+  "currentSource": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "runtimeVersion": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "paseoAgentId": "0e17f822-a5ad-499f-81ed-fd430a2559a4",
+  "pushStatus": "origin/main source verified",
+  "preview": "https://litpage-cf.intra.easyrentbali.com",
+  "canonicalRepository": "/home/it03/.paseo/worktrees/1b5kynja/admiring-walrus/tmp/litpage-cf",
+  "currentGitSource": "df703875bb43cec196c37852bd24199ee6fde2d0"
+}

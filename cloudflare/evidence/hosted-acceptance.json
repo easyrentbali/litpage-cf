@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "url": "https://litpage-cf.intra.easyrentbali.com",
+  "cases": [
+    "existing password login and exact native source",
+    "original record and migrated managed-file link",
+    "original private attachment and anonymous denial",
+    "document title and body UI edits survive reload",
+    "database status UI edit survives reload",
+    "Table List and Board views render preserved rows",
+    "native full-text search finds the edited synthetic document",
+    "record side preview opens",
+    "authenticated native WebSocket subscription and presence",
+    "object restart preserves session and acknowledged page edits",
+    "2 MiB upload and independent normal-route hash readback",
+    "new private export remains owner-only",
+    "English AI response using synthetic input only",
+    "anonymous diagnostics and maintenance controls denied"
+  ],
+  "syntheticOnlyWrites": true,
+  "observedNavigationToVisibleMs": 445,
+  "restart": {
+    "activationChanged": true,
+    "pendingFilesBefore": 1
+  },
+  "version": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "testerArmyRun": "01a28ef6-e201-7a81-adbc-3730e3b59319",
+  "measurementLimit": "One synthetic page navigation observed by automation, including runner overhead; not cold start, p95 or whole-workspace performance."
+}

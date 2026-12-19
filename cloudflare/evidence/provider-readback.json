@@ -1,0 +1,54 @@
+{
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "version": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "account": "0369cdefda56cab0966bfe7cccb10bdd",
+  "zone": "34fecda54c7edfb5f99c39386ec6066c",
+  "worker": "litpage-cf",
+  "containers": false,
+  "url": "https://litpage-cf.intra.easyrentbali.com",
+  "temporaryVerificationHost": "https://litpage-cf.vonzbern.workers.dev",
+  "bindings": [
+    {
+      "name": "APP_ENV_JSON",
+      "type": "secret_text"
+    },
+    {
+      "name": "ASSETS",
+      "type": "assets"
+    },
+    {
+      "name": "CONTROL_TOKEN",
+      "type": "secret_text"
+    },
+    {
+      "name": "ENABLE_JOBS",
+      "type": "plain_text"
+    },
+    {
+      "class_name": "LitpageInstallation",
+      "name": "INSTALLATION",
+      "namespace_id": "80b9481defb54364a819ad59f8d7a2a5",
+      "type": "durable_object_namespace"
+    },
+    {
+      "name": "SOURCE",
+      "type": "plain_text"
+    },
+    {
+      "bucket_name": "litpage-cf-private",
+      "name": "UPLOADS",
+      "type": "r2_bucket"
+    }
+  ],
+  "domain": {
+    "url": "https://litpage-cf.intra.easyrentbali.com",
+    "worker": "litpage-cf",
+    "unrelatedDomainsUnchanged": true,
+    "domainId": "0669626847d3c6daa2ad1079a2865afc05a9b401"
+  },
+  "jobsEnabled": true,
+  "secretBindingTypes": {
+    "APP_ENV_JSON": "secret_text",
+    "CONTROL_TOKEN": "secret_text"
+  }
+}

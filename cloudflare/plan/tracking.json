@@ -1,0 +1,124 @@
+{
+  "inventory_complete": true,
+  "requirements": [
+    {
+      "id": "CF-01",
+      "expected": "Official upstream fork and maintained changes",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-02",
+      "expected": "Native SQL adapter and atomic transactions",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-03",
+      "expected": "R2 attachments with existing access policy",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-04",
+      "expected": "WebSocket permissions and live updates",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-05",
+      "expected": "Persisted scheduler with alarms",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-06",
+      "expected": "Current database/file copy with exact hashes",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-07",
+      "expected": "Authentication, editing, imports, AI and failure regressions",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-08",
+      "expected": "Requested domain and provider readback",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    },
+    {
+      "id": "CF-09",
+      "expected": "Publication, recovery and handoff",
+      "status": "verified",
+      "evidence": [
+        "cloudflare/evidence/data-reconciliation.json",
+        "cloudflare/evidence/hosted-acceptance.json",
+        "cloudflare/evidence/provider-readback.json",
+        "cloudflare/evidence/local-verification.json",
+        "cloudflare/evidence/cleanup-and-health.json"
+      ]
+    }
+  ],
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "providerVersion": "ada3ffea-2a8d-4c58-a3fc-8500a48d0ba6",
+  "url": "https://litpage-cf.intra.easyrentbali.com",
+  "updatedAt": "2026-12-19T23:48:42.670298+08:00",
+  "exclusions": [
+    "No full upstream/Notion parity certification",
+    "No mobile acceptance",
+    "Optional SMTP/speech/external integrations unqualified",
+    "Native in-memory processing is limited to32MiB per file/40MiB per operation; larger originals remain stream-downloadable",
+    "Source import-operation checkpoint files remain on the original volume; historical recovery/import tooling is retained"
+  ]
+}

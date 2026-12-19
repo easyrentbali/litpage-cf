@@ -1,4 +1,4 @@
-> **Easy Rent fork:** Native app changes and reusable Notion import/deployment tooling are maintained here. See [FORK.md](FORK.md) and [deployment/README.md](deployment/README.md).
+> **Native Cloudflare fork:** [Open Litpage CF](https://litpage-cf.intra.easyrentbali.com). This deployment uses Workers, durable SQLite and private R2, with no containers. See [Cloudflare operations](cloudflare/README.md), [acceptance evidence](cloudflare/evidence/hosted-acceptance.json) and [FORK.md](FORK.md). Original upstream documentation follows.
 
 <p align="center">
   <picture>

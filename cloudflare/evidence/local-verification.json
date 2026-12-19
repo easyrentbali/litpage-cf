@@ -1,0 +1,71 @@
+{
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "serverTests": {
+    "files": 54,
+    "passed": 562,
+    "scope": "Complete server suite before the final cleanup-provenance guard; that guard additionally passed the focused native suite."
+  },
+  "webTests": {
+    "files": 3,
+    "passed": 17
+  },
+  "nativeFocusedTests": 16,
+  "nativeJobLeaseTests": 2,
+  "coverage": {
+    "scope": "cloudflare/runtime.ts and cloudflare/sqlite.ts only; not whole app/Worker coverage",
+    "metrics": {
+      "lines": {
+        "total": 105,
+        "covered": 101,
+        "skipped": 0,
+        "pct": 96.19
+      },
+      "statements": {
+        "total": 165,
+        "covered": 154,
+        "skipped": 0,
+        "pct": 93.33
+      },
+      "functions": {
+        "total": 37,
+        "covered": 35,
+        "skipped": 0,
+        "pct": 94.59
+      },
+      "branches": {
+        "total": 90,
+        "covered": 82,
+        "skipped": 0,
+        "pct": 91.11
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": "Unknown"
+      }
+    }
+  },
+  "checks": [
+    "root workspace typechecks",
+    "Worker typecheck",
+    "Vite production build",
+    "native Worker bundle including all39 sorted RPC modules",
+    "Python compile",
+    "git diff --check",
+    "production dependency audit"
+  ],
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "parentChecks": {
+    "skipAuth": "passed",
+    "layout": "191 pre-existing findings, zero owned findings; not globally clean"
+  },
+  "noLocalApplicationServerStarted": true,
+  "optionalIntegrations": "SMTP/speech/external integrations and full upstream feature parity are unqualified."
+}

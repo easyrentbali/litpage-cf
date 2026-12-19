@@ -1,0 +1,292 @@
+{
+  "source": "df703875bb43cec196c37852bd24199ee6fde2d0",
+  "snapshotSHA256": "fd29d8a14145ab3622c70dab5c1d2c2dc6b3063e2a05afccf115640ac4d05ebf",
+  "logicalTables": 53,
+  "rows": 161364,
+  "records": 42350,
+  "files": {
+    "files": 1202,
+    "bytes": 705310589,
+    "allHashesMatch": true
+  },
+  "tableChecks": [
+    {
+      "table": "records",
+      "rows": 42350,
+      "allHashesMatch": true
+    },
+    {
+      "table": "changes",
+      "rows": 54905,
+      "allHashesMatch": true
+    },
+    {
+      "table": "sessions",
+      "rows": 13,
+      "allHashesMatch": true
+    },
+    {
+      "table": "login_codes",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "passwords",
+      "rows": 1,
+      "allHashesMatch": true
+    },
+    {
+      "table": "files",
+      "rows": 1202,
+      "allHashesMatch": true
+    },
+    {
+      "table": "snapshots",
+      "rows": 36436,
+      "allHashesMatch": true
+    },
+    {
+      "table": "activity",
+      "rows": 3301,
+      "allHashesMatch": true
+    },
+    {
+      "table": "applied_tx",
+      "rows": 1,
+      "allHashesMatch": true
+    },
+    {
+      "table": "search_index",
+      "rows": 23011,
+      "allHashesMatch": true
+    },
+    {
+      "table": "webhook_secrets",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "search_log",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "scheduled_jobs",
+      "rows": 5,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mail_outbox",
+      "rows": 2,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mfa_factors",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mfa_backup_codes",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mfa_pending",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mfa_challenges",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "audit_log",
+      "rows": 32,
+      "allHashesMatch": true
+    },
+    {
+      "table": "retained_pages",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_threads",
+      "rows": 2,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_messages",
+      "rows": 4,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_changes",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_mcp_connections",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_mcp_presets",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "mcp_tokens",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "agent_versions",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "agent_user_state",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "agent_runs",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "api_integrations",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "api_integration_grants",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "api_request_stats",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "team_invite_links",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "passkeys",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "passkey_challenges",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "user_emails",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "email_verifications",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "automation_runs",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "auto_increment_counters",
+      "rows": 1,
+      "allHashesMatch": true
+    },
+    {
+      "table": "api_webhooks",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "api_webhook_failures",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "ai_formula_feedback",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "meeting_usage",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "meeting_audio",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "session_devices",
+      "rows": 13,
+      "allHashesMatch": true
+    },
+    {
+      "table": "page_views",
+      "rows": 84,
+      "allHashesMatch": true
+    },
+    {
+      "table": "snapshot_bookmarks",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "reminder_log",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "page_update_queue",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "digest_log",
+      "rows": 1,
+      "allHashesMatch": true
+    },
+    {
+      "table": "access_requests",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "template_adds",
+      "rows": 0,
+      "allHashesMatch": true
+    },
+    {
+      "table": "template_reviews",
+      "rows": 0,
+      "allHashesMatch": true
+    }
+  ],
+  "freshSourceReadback": {
+    "checkedAt": "2026-12-19T15:46:31.146905+00:00",
+    "sourceTablesChangedSinceSnapshot": [
+      "scheduled_jobs"
+    ],
+    "currentBusinessDataStillMatches": true,
+    "sourceFileHashesMatch": 1202,
+    "sourceHttpStatus": 200,
+    "snapshotSHA256": "fd29d8a14145ab3622c70dab5c1d2c2dc6b3063e2a05afccf115640ac4d05ebf"
+  },
+  "scope": "Every logical source table and referenced upload; FTS shadow tables reconstructed by SQLite. Native operational metadata and normal test login/audit/visit history are additional.",
+  "backupCapturedAt": "2026-12-19T14:41:47.017229+00:00",
+  "manifestPreparedAt": "2026-12-19T14:48:25.902272+00:00"
+}
