@@ -4,8 +4,11 @@ import {resolve} from 'node:path';
 import {OpsBuilder} from '../../apps/server/src/content/spec.ts';
 const state=process.env.LITPAGE_CF_STATE;if(!state)throw Error('Explicit private state required');
 const path=resolve(state,'hosted-fixture.private.json');
-if(!existsSync(path)) {
+const previous=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+if(!previous||previous.cleaned===true) {
+ if(previous)writeFileSync(resolve(state,'hosted-fixture.'+previous.operation+'.private.json'),JSON.stringify(previous,null,2),{mode:0o600});
  const selected=JSON.parse(readFileSync(resolve(state,'hosted-selection.private.json'),'utf8'));
+ for(const key of ['userId','spaceId','domain','referenceRecord','referenceFile'])if(typeof selected[key]!=='string'||!selected[key])throw Error('Private hosted selection requires '+key);
  const builder=new OpsBuilder(selected.spaceId,selected.userId),operation=crypto.randomUUID();
  const root=builder.block({type:'page',text:'Cloudflare acceptance '+operation.slice(0,8),children:[
   {type:'text',text:'Synthetic Cloudflare persistence fixture.'},

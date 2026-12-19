@@ -6,7 +6,9 @@ from common import read_env,private_json
 from owned_browser_cleanup import close_owned
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--base',required=True);p.add_argument('--source',required=True);p.add_argument('--session',required=True);p.add_argument('--state',type=Path,required=True);p.add_argument('--ai',action='store_true');a=p.parse_args()
 assert a.base in ['https://litpage-cf.vonzbern.workers.dev','https://litpage-cf.intra.easyrentbali.com']
-fpath=a.state/'hosted-fixture.private.json';f=json.loads(fpath.read_text());command=['agent-browser','--session',a.session];cases=[];report={'passed':False,'source':a.source,'url':a.base,'cases':cases,'syntheticOnlyWrites':True}
+fpath=a.state/'hosted-fixture.private.json';f=json.loads(fpath.read_text());
+if f.get('cleaned'):raise RuntimeError('Previous fixture was cleaned; explicitly prepare a new operation with prepare-fixture.mjs before this run')
+command=['agent-browser','--session',a.session];cases=[];report={'passed':False,'source':a.source,'url':a.base,'cases':cases,'syntheticOnlyWrites':True}
 
 def browser(*args,timeout=60):
  r=subprocess.run(command+list(args),capture_output=True,text=True,timeout=timeout);r.check_returncode();return r.stdout

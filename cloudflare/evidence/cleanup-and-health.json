@@ -66,5 +66,15 @@
     "running": true,
     "image": "sha256:54c9d834d8adf014ba15ea52864b05ee93a72e79548f11096864cfacf426d549"
   },
-  "unrelatedProcessesPreserved": true
+  "unrelatedProcessesPreserved": true,
+  "finalOriginalWorkspaceUI": {
+    "passed": true,
+    "url": "https://litpage-cf.intra.easyrentbali.com",
+    "existingOriginalWorkspaceLoadsAfterCleanup": true
+  },
+  "finalHealthBrowserCleanup": {
+    "session": "litpage-cf-health-20261219",
+    "tracked": 18,
+    "survivors": []
+  }
 }
